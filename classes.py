@@ -20,9 +20,10 @@ class Map():
         
         
 class Pays():
-    def __init__(self, nom, armee, villes, usines, ports, travailleurs, surface, points):
+    def __init__(self, nom, couleur, armee, villes, usines, ports, travailleurs, surface, points):
         self.nom = nom
         self.armee = armee
+        self.couleur = couleur
         self.villes = villes
         self.usines = usines
         self.ports = ports
@@ -31,8 +32,8 @@ class Pays():
         self.points = points
         
 class Joueur(Pays):
-    def __init__(self, nom, armee, villes, usines, ports, travailleurs, surface, points, alliances):
-        super().__init__(nom, armee, villes, usines, ports, travailleurs, surface, points)
+    def __init__(self, nom, couleur, armee, villes, usines, ports, travailleurs, surface, points, alliances):
+        super().__init__(nom, couleur, armee, villes, usines, ports, travailleurs, surface, points)
         self.alliances = alliances
         
 class Armee():
