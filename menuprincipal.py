@@ -17,6 +17,12 @@ class MenuPrincipal(tk.Frame):
         self.bouton_jouer.grid(row=0, column=0)
 
 
+=======
+    def __init__(self, master=None):
+        super().__init__(master)
+        
+        winsound.PlaySound('assets/sound/Musique menu principal.wav', winsound.SND_FILENAME | winsound.SND_ASYNC)
+>>>>>>> 566544f065528a2d3da6a4083192269b5c4abdf1
         # Charger les frames du GIF
         gif = Image.open("assets/img/background.gif")
         self.frames = []
