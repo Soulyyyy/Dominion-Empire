@@ -8,6 +8,10 @@ class MenuPrincipal(tk.Frame):
 
         #boutons du menu
         def cliquer_jouer(self,event):
+        
+        def cliquer_crédits(self,event):
+            pass
+        
 
 
 
@@ -15,6 +19,11 @@ class MenuPrincipal(tk.Frame):
         self.bouton_jouer=tk.Button(self,text="jouer",width=100,height=50)
         bouton_jouer.bind("Button-1",self.cliquer_jouer)
         self.bouton_jouer.grid(row=0, column=0)
+        
+        self.bouton_crédits=tk.Button(self,text="crédits",width=100,height=50)
+        bouton_jouer.bind("Button-1",self.cliquer_jouer)
+        self.bouton_jouer.grid(row=6, column=6)
+
 
 
         # Charger les frames du GIF
