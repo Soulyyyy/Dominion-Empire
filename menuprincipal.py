@@ -12,7 +12,7 @@ class MenuPrincipal(tk.Frame):
 
 
 
-        self.bouton_jouer=tk.Button(self,text="jouer")
+        self.bouton_jouer=tk.Button(self,text="jouer",width=100,height=50)
         bouton_jouer.bind("Button-1",self.cliquer_jouer)
         self.bouton_jouer.grid(row=0, column=0)
 
