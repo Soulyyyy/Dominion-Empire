@@ -6,6 +6,17 @@ class MenuPrincipal(tk.Frame):
     def __init__(self, master=None, **kwargs):
         super().__init__(master, **kwargs)
 
+        #boutons du menu
+        def cliquer_jouer(self,event):
+
+
+
+
+        self.bouton_jouer=tk.Button(self,text="jouer")
+        bouton_jouer.bind("Button-1",self.cliquer_jouer)
+        self.bouton_jouer.grid(row=0, column=0)
+
+
         # Charger les frames du GIF
         gif = Image.open("assets/img/background.gif")
         self.frames = []
