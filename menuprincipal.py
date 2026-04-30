@@ -1,11 +1,14 @@
 import tkinter as tk
 from PIL import Image, ImageTk
 import math
+import winsound
+
 
 class MenuPrincipal(tk.Frame):
-    def __init__(self, master=None, **kwargs):
-        super().__init__(master, **kwargs)
-
+    def __init__(self, master=None):
+        super().__init__(master)
+        
+        winsound.PlaySound('assets/sound/Musique menu principal.wav', winsound.SND_FILENAME | winsound.SND_ASYNC)
         # Charger les frames du GIF
         gif = Image.open("assets/img/background.gif")
         self.frames = []
