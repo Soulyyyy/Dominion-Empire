@@ -31,9 +31,9 @@ class MenuPrincipal(tk.Frame):
     def cliquer_credits(self, event):
         pass
 
-class rubrique_credit():
+class rubrique_credit(tk.Frame):
     def __init__(self, parent):
-        self.title
+        self.title("Crédits")
         self.arriere_plan=ArrierePlan(parent)
         self.affichage=tk.Label(parent, text="RIEN",width=1200, height=800)
         
