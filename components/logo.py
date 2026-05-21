@@ -1,5 +1,6 @@
 import math
 from PIL import Image, ImageTk
+from components.animations import FadeIn
 
 
 class Logo:
@@ -21,8 +22,8 @@ class Logo:
         self.logo_tk = ImageTk.PhotoImage(logo_vide)
         self.logo_id = self.canvas.create_image(x, y, anchor="n", image=self.logo_tk)
 
-        self.canvas.after(1000, self.fade_in)
         self.canvas.after(1000, self.hover)
+        FadeIn(canvas, self._apply_alpha)
 
     def hover(self):
         self.hover_step += 0.15
@@ -30,11 +31,8 @@ class Logo:
         self.canvas.coords(self.logo_id, self.x, self.hover_y + offset)
         self.canvas.after(100, self.hover)
 
-    def fade_in(self):
-        if self.logo_alpha < 255:
-            self.logo_alpha += 5
-            logo = self.logo.copy()
-            logo.putalpha(logo.split()[3].point(lambda p: p * self.logo_alpha // 255))
-            self.logo_tk = ImageTk.PhotoImage(logo)
-            self.canvas.itemconfig(self.logo_id, image=self.logo_tk)
-            self.canvas.after(30, self.fade_in)
+    def _apply_alpha(self, alpha):
+        logo = self.logo.copy()
+        logo.putalpha(logo.split()[3].point(lambda p: p * alpha // 255))
+        self.logo_tk = ImageTk.PhotoImage(logo)
+        self.canvas.itemconfig(self.logo_id, image=self.logo_tk)
