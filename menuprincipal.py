@@ -5,11 +5,46 @@ from components.logo import Logo
 
 
 class MenuPrincipal(tk.Frame):
-    def __init__(self, master=None):
-        super().__init__(master)
+    def __init__(self, master=None, **kwargs):
+        super().__init__(master, **kwargs)
+        winsound.PlaySound("assets/sounds/Musique menu Principal.wav", winsound.SND_ASYNC | winsound.SND_LOOP)
+        
+        #boutons du menu
+        def cliquer_jouer(self,event):
+        
+        def cliquer_crédits(self,event):
+            pass
+        
 
         winsound.PlaySound("./assets/sound/Musique menu principal.wav", winsound.SND_ASYNC | winsound.SND_LOOP)
 
+
+
+        self.bouton_jouer=tk.Button(self,text="jouer",width=100,height=50)
+        bouton_jouer.bind("Button-1",self.cliquer_jouer)
+        self.bouton_jouer.grid(row=0, column=0)
+        
+        self.bouton_crédits=tk.Button(self,text="crédits",width=100,height=50)
+        bouton_jouer.bind("Button-1",self.cliquer_jouer)
+        self.bouton_jouer.grid(row=6, column=6)
+
+
+
+        # Charger les frames du GIF
+        gif = Image.open("assets/img/background.gif")
+        self.frames = []
+        for i in range(gif.n_frames):
+            gif.seek(i)
+            self.frames.append(ImageTk.PhotoImage(gif.copy().resize((1200, 800))))
+        self.index = 0
+
+        # Charger le logo
+        self.logo = Image.open("assets/img/mainlogo.png").convert("RGBA")
+        resize_factor = 1.25
+        self.logo = self.logo.resize((int(self.logo.width // resize_factor), int(self.logo.height // resize_factor)))  # Redimensionner le logo
+        self.logo_alpha = 0
+
+        # Canvas
         self.canvas = tk.Canvas(self, width=1200, height=800)
         self.canvas.pack()
 
