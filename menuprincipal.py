@@ -58,7 +58,7 @@ class MenuPrincipal(tk.Frame):
         self.canvas.itemconfig(self._btn_id, image=self._btn_tk)
 
 
-class rubrique_credit(tk.Frame):
+class Rubrique_credit(tk.Frame):
     def __init__(self, parent):
         super().__init__(parent)
         parent.title("Crédits")
