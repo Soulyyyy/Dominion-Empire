@@ -6,16 +6,15 @@ from PIL import Image, ImageTk
 
 
 class MenuPrincipal(tk.Frame):
-    def __init__(self, parent, type_menu):
-        print("J'ai ajouté un truc cool à la branche")
+    def __init__(self, parent, cliquer_jouer, cliquer_credits):
         super().__init__(parent)
         winsound.PlaySound("assets/sounds/Musique menu Principal.wav", winsound.SND_ASYNC | winsound.SND_LOOP)
 
         self.bouton_jouer=tk.Button(self, text="Jouer", width=20, height=2)
-        self.bouton_jouer.bind("<Button-1>",self.cliquer_jouer)
+        self.bouton_jouer.bind("<Button-1>", cliquer_jouer)
         
         self.bouton_credits=tk.Button(self, text="Crédits", width=20, height=2)
-        self.bouton_credits.bind("<Button-1>",self.cliquer_credits)
+        self.bouton_credits.bind("<Button-1>", cliquer_credits)
 
         # Canvas
         self.canvas = tk.Canvas(self, width=1200, height=800)
@@ -26,12 +25,6 @@ class MenuPrincipal(tk.Frame):
         
         self.canvas.create_window(600, 420, window=self.bouton_jouer)
         self.canvas.create_window(600, 490, window=self.bouton_credits)
-    
-    def cliquer_jouer(self, event):
-        pass
-    
-    def cliquer_credits(self, event):
-        pass
 
 class rubrique_credit():
     def __init__(self):

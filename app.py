@@ -11,8 +11,14 @@ class App(tk.Tk):
         self.type_menu = "Principal"
 
         if self.type_menu == "Principal":
-            menu = MenuPrincipal(self, self.type_menu)
+            menu = MenuPrincipal(self, self.cliquer_jouer, self.cliquer_credits)
             menu.pack(fill="both", expand=True)
+    
+    def cliquer_jouer(self, event):
+        self.type_menu = "Jouer"
+    
+    def cliquer_credits(self, event):
+        self.type_menu = "Crédits"
 
 app = App()
 app.mainloop()
