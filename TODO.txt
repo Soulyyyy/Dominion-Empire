@@ -1,0 +1,8 @@
+- Créer les boutons du menu principal
+- Créer la rubrique "Crédits"
+- Créer le générateur de map
+- Gérer la frontière eau-sol
+- Créer la liste des bots pays
+- Créer les infrastructures
+- Créer le système de conquête de pixels
+- 
