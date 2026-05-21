@@ -7,7 +7,7 @@ from PIL import Image, ImageTk
 
 class MenuPrincipal(tk.Frame):
     def __init__(self, parent, type_menu):
-        rgzteifgziehfkcdyerhgckzefh
+        print("J'ai ajouté un truc cool à la branche")
         super().__init__(parent)
         winsound.PlaySound("assets/sounds/Musique menu Principal.wav", winsound.SND_ASYNC | winsound.SND_LOOP)
 
