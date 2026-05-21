@@ -1,6 +1,7 @@
 import tkinter as tk
 from menuprincipal import MenuPrincipal
-from menuprincipal import rubrique_credit
+from credits import RubriqueCredit
+
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -10,21 +11,27 @@ class App(tk.Tk):
         
         self.type_menu = "Principal"
 
-        if self.type_menu == "Principal":
-            self.menu = MenuPrincipal(self, self.cliquer_jouer, self.cliquer_credits)
-            self.menu.pack(fill="both", expand=True)
-        if self.type_menu=="Crédits":
-            self.menu=rubrique_credit(tk.Frame)
-
+        self.render()
     
     def cliquer_jouer(self, event):
         self.type_menu = "Jouer"
+        self.menu.destroy()
+        self.render()
     
     def cliquer_credits(self, event):
-          if self.type_menu == "Principal":
-              self.menu.destroy()
-              self.type_menu = "Crédits"
+        self.type_menu = "Crédits"
+        self.menu.destroy()
+        self.render()
         
+    def render(self):
+        if self.type_menu == "Principal":
+            self.menu = MenuPrincipal(self, self.cliquer_jouer, self.cliquer_credits)
+            self.menu.pack(fill="both", expand=True)
+        if self.type_menu == "Crédits":
+            self.rubrique_credit = RubriqueCredit(self)
+            self.rubrique_credit.pack(fill="both", expand=True)
+    
+    
 
 app = App()
 app.mainloop()

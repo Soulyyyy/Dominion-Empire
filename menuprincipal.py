@@ -20,15 +20,6 @@ class MenuPrincipal(tk.Frame):
         self.bouton_credits = Bouton(self.canvas, 495, 470, 210, 50, "Crédits", cliquer_credits)
 
 
-class Rubrique_credit(tk.Frame):
-    def __init__(self, parent):
-        super().__init__(parent)
-        parent.title("Crédits")
-        self.arriere_plan=ArrierePlan(parent)
-        self.affichage=tk.Label(parent, text="RIEN",width=1200, height=800)
-        
-
-
 
     
 
