@@ -1,8 +1,15 @@
-- Créer les boutons du menu principal
-- Créer la rubrique "Crédits"
-- Créer le générateur de map
-- Gérer la frontière eau-sol
-- Créer la liste des bots pays
-- Créer les infrastructures
-- Créer le système de conquête de pixels
-- 
+- Interface / UI
+    - Créer les boutons du menu principal
+    - Créer la rubrique "Crédits"
+- Carte
+    - Créer le générateur de map
+    - Gérer la frontière eau-sol
+- Gameplay
+    - Créer la liste des bots pays
+    - Créer les infrastructures (classes déjà esquissées dans classes.py)
+    - Créer le système de conquête de pixels
+- Unités (classes déjà dans classes.py)
+    - Implémenter BateauMarchand (routes commerciales)
+    - Implémenter BateauDeGuerre (interception)
+    - Implémenter BateauDeConquete (conquête côtière)
+    - Implémenter Armee (déploiements)

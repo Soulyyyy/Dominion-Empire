@@ -2,31 +2,21 @@ import tkinter as tk
 import winsound
 from components.arriere_plan import ArrierePlan
 from components.logo import Logo
+from PIL import Image, ImageTk
 
 
 class MenuPrincipal(tk.Frame):
     def __init__(self, master=None, **kwargs):
         super().__init__(master, **kwargs)
         winsound.PlaySound("assets/sounds/Musique menu Principal.wav", winsound.SND_ASYNC | winsound.SND_LOOP)
-        
-        #boutons du menu
-        def cliquer_jouer(self,event):
-        
-        def cliquer_crédits(self,event):
-            pass
-        
-
-        winsound.PlaySound("./assets/sound/Musique menu principal.wav", winsound.SND_ASYNC | winsound.SND_LOOP)
-
-
 
         self.bouton_jouer=tk.Button(self,text="jouer",width=100,height=50)
-        bouton_jouer.bind("Button-1",self.cliquer_jouer)
-        self.bouton_jouer.grid(row=0, column=0)
+        self.bouton_jouer.bind("Button-1",self.cliquer_jouer)
+        self.bouton_jouer.pack()
         
-        self.bouton_crédits=tk.Button(self,text="crédits",width=100,height=50)
-        bouton_jouer.bind("Button-1",self.cliquer_jouer)
-        self.bouton_jouer.grid(row=6, column=6)
+        self.bouton_credits=tk.Button(self,text="crédits",width=100,height=50)
+        self.bouton_credits.bind("Button-1",self.cliquer_credits)
+        self.bouton_credits.pack()
 
 
 
@@ -53,7 +43,9 @@ class MenuPrincipal(tk.Frame):
         
         # self.bouton_jouer = tk.Button(self.arriere_plan.canvas, text="Jouer", font=("Arial", 24), command=self.jouer)
         # self.bouton_jouer.pack()
-        
-    def jouer(self):
+    
+    def cliquer_jouer(self,event):
         pass
-
+    
+    def cliquer_credits(self,event):
+        pass
