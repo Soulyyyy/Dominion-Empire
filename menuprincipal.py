@@ -1,11 +1,13 @@
 import tkinter as tk
 from PIL import Image, ImageTk
 import math
+import winsound
 
 class MenuPrincipal(tk.Frame):
     def __init__(self, master=None, **kwargs):
         super().__init__(master, **kwargs)
-
+        winsound.PlaySound("assets/sounds/Musique menu Principal.wav", winsound.SND_ASYNC | winsound.SND_LOOP)
+        
         #boutons du menu
         def cliquer_jouer(self,event):
         
