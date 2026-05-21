@@ -7,6 +7,7 @@ from PIL import Image, ImageTk
 
 class MenuPrincipal(tk.Frame):
     def __init__(self, parent, type_menu):
+        rgzteifgziehfkcdyerhgckzefh
         super().__init__(parent)
         winsound.PlaySound("assets/sounds/Musique menu Principal.wav", winsound.SND_ASYNC | winsound.SND_LOOP)
 
@@ -31,6 +32,7 @@ class MenuPrincipal(tk.Frame):
     
     def cliquer_credits(self, event):
         pass
+
 class rubrique_credit():
     def __init__(self):
         self.arriere_plan=ArrierePlan(canvas)
