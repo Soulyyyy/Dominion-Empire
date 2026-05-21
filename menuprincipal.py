@@ -28,7 +28,7 @@ class MenuPrincipal(tk.Frame):
 class rubrique_credit(tk.Frame):
     def __init__(self, parent):
         super().__init__(parent)
-        self.title("Crédits")
+        parent.title("Crédits")
         self.arriere_plan=ArrierePlan(parent)
         self.affichage=tk.Label(parent, text="RIEN",width=1200, height=800)
         
