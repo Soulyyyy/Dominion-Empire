@@ -31,3 +31,13 @@ class MenuPrincipal(tk.Frame):
     
     def cliquer_credits(self, event):
         pass
+class rubrique_credit():
+    def __init__(self):
+        self.arriere_plan=ArrierePlan(canvas)
+        self.affichage=tk.Label(self,text="RIEN",width=1200, height=800)
+        
+
+
+
+    
+
