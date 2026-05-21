@@ -35,9 +35,10 @@ class MenuPrincipal(tk.Frame):
 
 class rubrique_credit():
     def __init__(self):
+        self.title(Crédits)
         self.arriere_plan=ArrierePlan(canvas)
         self.affichage=tk.Label(self,text="RIEN",width=1200, height=800)
-        
+
 
 
 
