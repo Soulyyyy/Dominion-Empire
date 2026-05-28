@@ -5,6 +5,7 @@ class Jeu(tk.Frame):
     def __init__(self, master):
         super().__init__(master)
         self.master = master
-        self.hauteur = 20
-        self.largeur = 30
-        self.map = Map(self.hauteur, self.largeur)
+        self.hauteur = 1200
+        self.largeur = 800
+        self.map = Map(self, self.hauteur, self.largeur, )
+        self.map.afficher_map()
