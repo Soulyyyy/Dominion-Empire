@@ -35,3 +35,4 @@ class App(tk.Tk):
 
 app = App()
 app.mainloop()
+#création de la map
