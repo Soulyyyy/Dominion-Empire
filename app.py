@@ -31,7 +31,5 @@ class App(tk.Tk):
             self.rubrique_credit = RubriqueCredit(self)
             self.rubrique_credit.pack(fill="both", expand=True)
     
-    
-
 app = App()
 app.mainloop()

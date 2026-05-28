@@ -58,7 +58,3 @@ class MenuPrincipal(tk.Frame):
 
         Sway(self.canvas, sway_credits, phase=1.0)
         Sway(self.canvas, swaay_jouer, phase=1.0)
-
-
-    
-
