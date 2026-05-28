@@ -7,5 +7,5 @@ class Jeu(tk.Frame):
         self.master = master
         self.hauteur = 1200
         self.largeur = 800
-        self.map = Map(self, self.hauteur, self.largeur, )
+        self.map = Map(self, self.hauteur, self.largeur)
         self.map.afficher_map()
