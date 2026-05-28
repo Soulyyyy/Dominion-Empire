@@ -35,20 +35,9 @@ class MenuPrincipal(tk.Frame):
 
         def _corde(ax, bx_r, by_r):
             longueur = math.hypot(bx_r - ax, by_r - _AY) + _SLACK
-            nb       = max(2, int(longueur / 4))  # ~1 segment per 4 px → continuous
+            nb       = max(2, int(longueur / 4))
             return Corde(self.canvas, ax, _AY, bx_r, by_r, longueur, nb_points=nb)
-
-        clx, crx = bc.x + _MARGE, bc.x + bc.w - _MARGE
-
-        self.corde_cg = _corde(clx, clx, bc.y + bc.h + _EXT)
-        self.corde_cd = _corde(crx, crx, bc.y + bc.h + _EXT)
-
-        # Ropes must sit above background but below logo and buttons
-        for corde in (self.corde_cg, self.corde_cd):
-            corde.lower_below(self.logo.logo_id)
-        FadeIn(self.canvas, self.corde_cg._apply_alpha)
-        FadeIn(self.canvas, self.corde_cd._apply_alpha)
-
+        
         def sway_credits(dx):
             bc._set_sway(dx)
             self.corde_cg.update(dx)
@@ -56,6 +45,16 @@ class MenuPrincipal(tk.Frame):
         
         def swaay_jouer(dx):
             bj._set_sway(dx)
+
+        clx, crx = bc.x + _MARGE, bc.x + bc.w - _MARGE
+
+        self.corde_cg = _corde(clx, clx, bc.y + bc.h + _EXT)
+        self.corde_cd = _corde(crx, crx, bc.y + bc.h + _EXT)
+        
+        for corde in (self.corde_cg, self.corde_cd):
+            corde.lower_below(self.logo.logo_id)
+        FadeIn(self.canvas, self.corde_cg._apply_alpha)
+        FadeIn(self.canvas, self.corde_cd._apply_alpha)
 
         Sway(self.canvas, sway_credits, phase=1.0)
         Sway(self.canvas, swaay_jouer, phase=1.0)
