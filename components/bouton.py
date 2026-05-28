@@ -47,6 +47,8 @@ class Bouton:
 
         self._hitbox_id = canvas.create_rectangle(x, y, x+w, y+h, fill='', outline='')
         canvas.tag_bind(self._hitbox_id, '<Button-1>', commande)
+        canvas.tag_bind(self._hitbox_id, '<Enter>', lambda e: canvas.config(cursor='hand2'))
+        canvas.tag_bind(self._hitbox_id, '<Leave>', lambda e: canvas.config(cursor=''))
 
         self._text_dx = text_dx
         self._text_dy = text_dy
