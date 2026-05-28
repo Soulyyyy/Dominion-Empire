@@ -18,8 +18,3 @@ class MenuPrincipal(tk.Frame):
 
         self.bouton_jouer   = Bouton(self.canvas, 495, 400, 210, 50, "Jouer",   cliquer_jouer)
         self.bouton_credits = Bouton(self.canvas, 495, 470, 210, 50, "Crédits", cliquer_credits)
-
-
-
-    
-

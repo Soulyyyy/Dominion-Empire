@@ -1,4 +1,5 @@
 import tkinter as tk
+from jeu import Jeu
 from menuprincipal import MenuPrincipal
 from credits import RubriqueCredit
 
@@ -30,9 +31,9 @@ class App(tk.Tk):
         if self.type_menu == "Crédits":
             self.rubrique_credit = RubriqueCredit(self)
             self.rubrique_credit.pack(fill="both", expand=True)
-    
-    
+        if self.type_menu == "Jouer":
+            self.jeu = Jeu(self)
+            self.jeu.pack(fill="both", expand=True)
 
 app = App()
 app.mainloop()
-#création de la map
