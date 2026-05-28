@@ -1,6 +1,6 @@
 - Interface / UI
-    - Créer les boutons du menu principal
-    - Créer la rubrique "Crédits"
+    - Créer les boutons du menu principal (En attente de custom)
+    - Créer la rubrique "Crédits" (FAIT)
 - Carte
     - Créer le générateur de map
     - Gérer la frontière eau-sol
