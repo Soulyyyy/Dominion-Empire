@@ -1,0 +1,13 @@
+nom,couleur_r,couleur_g,couleur_b,strategie
+Empire du Nord,220,50,47,agressif
+République de l'Est,38,139,210,défensif
+Confédération Verte,133,153,0,expansionniste
+Sultanat Doré,181,137,0,équilibré
+Ordre Violet,108,113,196,agressif
+Ligue Turquoise,42,161,152,défensif
+Dominion d'Orange,203,75,22,expansionniste
+Syndicat Rose,211,54,130,équilibré
+Principauté Grise,108,108,108,défensif
+Royaume Cyan,0,170,200,expansionniste
+Alliance Blanche,230,230,210,équilibré
+Front Cramoisi,180,20,20,agressif

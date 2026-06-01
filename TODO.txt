@@ -1,15 +1,11 @@
-- Interface / UI
-    - Créer les boutons du menu principal (En attente de custom)
-    - Créer la rubrique "Crédits" (FAIT)
-- Carte
-    - Créer le générateur de map
-    - Gérer la frontière eau-sol
-- Gameplay
-    - Créer la liste des bots pays
-    - Créer les infrastructures (classes déjà esquissées dans classes.py)
-    - Créer le système de conquête de pixels
-- Unités (classes déjà dans classes.py)
-    - Implémenter BateauMarchand (routes commerciales)
-    - Implémenter BateauDeGuerre (interception)
-    - Implémenter BateauDeConquete (conquête côtière)
-    - Implémenter Armee (déploiements)
+- Colonie manuelle (clic)
+- Impossible de zoomer pendant le spawn
+- Système de population
+- Ratio soldats/Travailleurs
+- Génération de terrain imaginaire
+    - Fleuves
+    - Types de terrains/régions différents
+- Alliances
+- Impossible de coloniser des territoires si c'est séparé par un seul pixel d'eau (on doit envoyer un bateau)
+- Roue pour faire des actions
+- HUD
