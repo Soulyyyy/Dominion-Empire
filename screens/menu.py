@@ -1,6 +1,5 @@
 import tkinter as tk
 import math
-import winsound
 from ui.arriere_plan import ArrierePlan
 from ui.logo import Logo
 from ui.bouton import Bouton
@@ -22,27 +21,29 @@ class MenuPrincipal(tk.Frame):
 
     def __init__(self, parent, cliquer_jouer, cliquer_credits):
         super().__init__(parent)
-        # Lance la musique de fond en boucle dès que le menu s'affiche
-        winsound.PlaySound("assets/sound/Musique menu principal.wav", winsound.SND_ASYNC | winsound.SND_LOOP)
+
+        W, H = parent.W, parent.H
+        sx, sy = W / 1600, H / 800
 
         # Le canvas est la zone de dessin Tkinter sur laquelle tout est placé
-        self.canvas = tk.Canvas(self, width=1600, height=800)
+        self.canvas = tk.Canvas(self, width=W, height=H)
         self.canvas.place(x=0, y=0)
 
         # L'arrière-plan animé (GIF) et le logo apparaissent en premier
-        self.arriere_plan = ArrierePlan(self.canvas)
-        self.logo = Logo(self.canvas)
+        self.arriere_plan = ArrierePlan(self.canvas, W, H)
+        self.logo = Logo(self.canvas, position_x=W // 2)
+        # La musique est gérée centralement depuis main.py via ui.musique
         # Le logo apparaît immédiatement (delai_ms=0), sans attendre
         FadeIn(self.canvas, self.logo.appliquer_alpha, delai_ms=0)
 
         # Les deux boutons principaux, placés au centre de l'écran
         self.bouton_jouer = Bouton(
-            self.canvas, 650, 400, "Jouer", cliquer_jouer,
+            self.canvas, round(650 * sx), round(400 * sy), "Jouer", cliquer_jouer,
             image="./assets/img/button_jouer.png", w=300,
             text_dx=5, text_dy=10, text_color="#181818"
         )
         self.bouton_credits = Bouton(
-            self.canvas, 650, 550, "Crédits", cliquer_credits,
+            self.canvas, round(650 * sx), round(550 * sy), "Crédits", cliquer_credits,
             image="./assets/img/button_credits.png", w=300,
             text_dx=5, text_dy=10, text_color="#282828"
         )

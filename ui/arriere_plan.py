@@ -4,7 +4,7 @@ from PIL import Image, ImageTk
 class ArrierePlan:
     """Arrière-plan animé : charge un GIF et le fait défiler en boucle sur le canvas."""
 
-    def __init__(self, canvas):
+    def __init__(self, canvas, largeur=1600, hauteur=800):
         self.canvas = canvas
 
         # On ouvre le GIF et on extrait chaque frame dans une liste
@@ -13,7 +13,7 @@ class ArrierePlan:
         for numero_frame in range(image_gif.n_frames):
             image_gif.seek(numero_frame)
             # On redimensionne chaque frame à la taille de la fenêtre
-            self.frames.append(ImageTk.PhotoImage(image_gif.copy().resize((1600, 800))))
+            self.frames.append(ImageTk.PhotoImage(image_gif.copy().resize((largeur, hauteur))))
 
         # On commence à la première frame
         self.index_frame_actuelle = 0

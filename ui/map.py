@@ -52,13 +52,13 @@ class Map:
         # Couleurs RGB de chaque pays, dans le même ordre que leurs index
         self.couleurs_pays = []
 
-    def afficher_map(self):
+    def afficher_map(self, canvas_largeur=None, canvas_hauteur=None):
         """Crée le canvas, construit l'image de base et branche tous les événements souris."""
         from PIL import ImageTk
 
         # Dimensions du canvas en pixels à l'écran
-        self.largeur_canvas = self.largeur * self.TAILLE_PIXEL
-        self.hauteur_canvas = self.hauteur * self.TAILLE_PIXEL
+        self.largeur_canvas = canvas_largeur if canvas_largeur is not None else self.largeur * self.TAILLE_PIXEL
+        self.hauteur_canvas = canvas_hauteur if canvas_hauteur is not None else self.hauteur * self.TAILLE_PIXEL
 
         self.canvas = tk.Canvas(self.master, width=self.largeur_canvas, height=self.hauteur_canvas, cursor="none", bg="#000")
         self.canvas.pack()
@@ -73,7 +73,7 @@ class Map:
 
         largeur_image, hauteur_image = self.image_base.size
         # Le zoom minimum est celui qui permet de voir toute la carte sans espace vide
-        self.zoom_minimum = self.largeur_canvas / largeur_image
+        self.zoom_minimum = min(self.largeur_canvas / largeur_image, self.hauteur_canvas / hauteur_image)
         self.zoom = self.zoom_minimum
         # Décalage de la vue dans l'image (en pixels de l'image source)
         self.pan_x = 0.0

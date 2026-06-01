@@ -21,14 +21,17 @@ class MenuChoixMap(tk.Frame):
     def __init__(self, parent, cliquer_imaginaire, cliquer_reelle, cliquer_retour):
         super().__init__(parent)
 
-        self.canvas = tk.Canvas(self, width=1600, height=800)
+        W, H = parent.W, parent.H
+        self.sx, self.sy = W / 1600, H / 800
+
+        self.canvas = tk.Canvas(self, width=W, height=H)
         self.canvas.place(x=0, y=0)
 
-        self.arriere_plan = ArrierePlan(self.canvas)
+        self.arriere_plan = ArrierePlan(self.canvas, W, H)
 
         # Le sélecteur est créé en premier pour être référençable dans les lambdas des boutons
         self.selecteur_bots = SelecteurNombre(
-            self.canvas, cx=800, cy=265,
+            self.canvas, cx=round(800 * self.sx), cy=round(265 * self.sy),
             min_val=NB_BOTS_MIN, max_val=NB_BOTS_MAX,
             valeur_initiale=NB_BOTS_DEFAUT,
             delai_apparition_ms=400
@@ -39,19 +42,19 @@ class MenuChoixMap(tk.Frame):
 
         # Les boutons de jeu transmettent le nombre de bots choisi via le sélecteur
         self.btn_imaginaire = Bouton(
-            self.canvas, 650, 360, "Imaginaire",
+            self.canvas, round(650 * self.sx), round(360 * self.sy), "Imaginaire",
             lambda e: cliquer_imaginaire(e, self.selecteur_bots.valeur),
             image="./assets/img/button_interaction.png", w=300,
             text_dx=5, text_color="#282828"
         )
         self.btn_reelle = Bouton(
-            self.canvas, 650, 490, "Réelle",
+            self.canvas, round(650 * self.sx), round(490 * self.sy), "Réelle",
             lambda e: cliquer_reelle(e, self.selecteur_bots.valeur),
             image="./assets/img/button_interaction.png", w=300,
             text_dx=5, text_color="#181818"
         )
         self.btn_retour = Bouton(
-            self.canvas, 650, 650, "Retour", cliquer_retour,
+            self.canvas, round(650 * self.sx), round(650 * self.sy), "Retour", cliquer_retour,
             image="./assets/img/button_credits.png", w=300,
             text_dx=5, text_dy=10, text_color="#282828"
         )
@@ -81,11 +84,11 @@ class MenuChoixMap(tk.Frame):
 
         # Titre principal centré en haut
         self.tk_titre = creer_image_texte("Type de carte", police_titre, (240, 226, 183, 255))
-        self.canvas.create_image(800, 140, anchor="center", image=self.tk_titre)
+        self.canvas.create_image(round(800 * self.sx), round(140 * self.sy), anchor="center", image=self.tk_titre)
 
         # Label au-dessus du sélecteur de bots
         self.tk_label_bots = creer_image_texte("Nombre de bots", police_label, (200, 190, 160, 220))
-        self.canvas.create_image(800, 213, anchor="center", image=self.tk_label_bots)
+        self.canvas.create_image(round(800 * self.sx), round(213 * self.sy), anchor="center", image=self.tk_label_bots)
 
         # Note indiquant si le fichier de carte réelle est présent ou non
         if os.path.isfile(CHEMIN_CARTE_REELLE):
@@ -96,4 +99,4 @@ class MenuChoixMap(tk.Frame):
             couleur_note = (220, 160, 90, 220)    # orange = fichier manquant
 
         self.tk_note = creer_image_texte(texte_note, police_note, couleur_note)
-        self.canvas.create_image(800, 592, anchor="center", image=self.tk_note)
+        self.canvas.create_image(round(800 * self.sx), round(592 * self.sy), anchor="center", image=self.tk_note)

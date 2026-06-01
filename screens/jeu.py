@@ -53,7 +53,7 @@ class Jeu(tk.Frame):
 
         # On crée la carte (400 lignes × 800 colonnes)
         self.map = Map(self, 400, 800, use_real_map=(map_type == "reelle"), map_image_path=map_image_path)
-        self.map.afficher_map()
+        self.map.afficher_map(canvas_largeur=master.W, canvas_hauteur=master.H - 62)
 
         # Création du joueur humain avec des valeurs de départ vides
         self.joueur = Joueur.creer(NOM_JOUEUR, COULEUR_JOUEUR)
