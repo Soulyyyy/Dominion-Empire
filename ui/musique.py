@@ -8,8 +8,8 @@ import winsound
 # -----------------------------------------------------------------------
 MUSIQUES: dict[str, str | None] = {
     "menu":      "assets/sound/Musique menu principal.wav",
-    "choix_map": "assets/sound/Musique menu principal.wav",
-    "credits":   "assets/sound/Musique crédits.wav",   # à remplacer par "assets/sound/Musique credits.wav"
+    "choix_map": "assets/sound/Musique sélection.wav",
+    "credits":   "assets/sound/Musique menu principal.wav",   # à remplacer par "assets/sound/Musique credits.wav"
     "jeu":       "assets/sound/Musique jeu.wav",   # à remplacer par "assets/sound/Musique jeu.wav"
 }
 

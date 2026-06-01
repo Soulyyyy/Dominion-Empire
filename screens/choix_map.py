@@ -42,19 +42,19 @@ class MenuChoixMap(tk.Frame):
 
         # Les boutons de jeu transmettent le nombre de bots choisi via le sélecteur
         self.btn_imaginaire = Bouton(
-            self.canvas, round(650 * self.sx), round(360 * self.sy), "Imaginaire",
+            self.canvas, W // 2 - 150, round(360 * self.sy), "Imaginaire",
             lambda e: cliquer_imaginaire(e, self.selecteur_bots.valeur),
             image="./assets/img/button_interaction.png", w=300,
             text_dx=5, text_color="#282828"
         )
         self.btn_reelle = Bouton(
-            self.canvas, round(650 * self.sx), round(490 * self.sy), "Réelle",
+            self.canvas, W // 2 - 150, round(490 * self.sy), "Réelle",
             lambda e: cliquer_reelle(e, self.selecteur_bots.valeur),
             image="./assets/img/button_interaction.png", w=300,
             text_dx=5, text_color="#181818"
         )
         self.btn_retour = Bouton(
-            self.canvas, round(650 * self.sx), round(650 * self.sy), "Retour", cliquer_retour,
+            self.canvas, W // 2 - 150, round(650 * self.sy), "Retour", cliquer_retour,
             image="./assets/img/button_credits.png", w=300,
             text_dx=5, text_dy=10, text_color="#282828"
         )

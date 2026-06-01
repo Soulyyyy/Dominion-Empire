@@ -38,12 +38,12 @@ class MenuPrincipal(tk.Frame):
 
         # Les deux boutons principaux, placés au centre de l'écran
         self.bouton_jouer = Bouton(
-            self.canvas, round(650 * sx), round(400 * sy), "Jouer", cliquer_jouer,
+            self.canvas, W // 2 - 150, round(400 * sy), "Jouer", cliquer_jouer,
             image="./assets/img/button_jouer.png", w=300,
             text_dx=5, text_dy=10, text_color="#181818"
         )
         self.bouton_credits = Bouton(
-            self.canvas, round(650 * sx), round(550 * sy), "Crédits", cliquer_credits,
+            self.canvas, W // 2 - 150, round(550 * sy), "Crédits", cliquer_credits,
             image="./assets/img/button_credits.png", w=300,
             text_dx=5, text_dy=10, text_color="#282828"
         )
