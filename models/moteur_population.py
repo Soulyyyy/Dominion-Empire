@@ -10,26 +10,27 @@ POP_MAX_PAR_CASE = 1_000
 TAUX_CROISSANCE = 0.06
 
 # Population de départ accordée à chaque pays lors de l'initialisation
-POP_DEPART = 1_000.0
+POP_DEPART = 10_000.0
+
+# Or généré par case possédée par seconde
+OR_PAR_CASE_PAR_SECONDE = 0.5
+
+# Or de départ
+OR_DEPART = 0.0
 
 
 def initialiser_population(nb_pays):
-    """Crée un tableau de populations initiales pour nb_pays pays.
-
-    Retourne un np.ndarray float64 de taille (nb_pays,),
-    chaque entrée vaut POP_DEPART.
-    """
+    """Crée un tableau de populations initiales pour nb_pays pays."""
     return np.full(nb_pays, POP_DEPART, dtype=np.float64)
 
 
+def initialiser_or(nb_pays):
+    """Crée un tableau d'or initial pour nb_pays pays."""
+    return np.full(nb_pays, OR_DEPART, dtype=np.float64)
+
+
 def calculer_surfaces(proprietaire, nb_pays):
-    """Compte le nombre de cases possédées par chaque pays.
-
-    proprietaire : np.ndarray int32 (H, W) — -1=neutre, 0..nb_pays-1=propriétaire
-    nb_pays      : int — nombre total de pays (bots + joueur)
-
-    Retourne un np.ndarray int64 de taille (nb_pays,).
-    """
+    """Compte le nombre de cases possédées par chaque pays."""
     surfaces = np.zeros(nb_pays, dtype=np.int64)
     for i in range(nb_pays):
         surfaces[i] = np.count_nonzero(proprietaire == i)
@@ -37,16 +38,7 @@ def calculer_surfaces(proprietaire, nb_pays):
 
 
 def faire_croitre(populations, surfaces):
-    """Applique un tick de croissance logistique à toutes les populations.
-
-    Modèle logistique : dp = r * p * (1 - p / K)
-      où K = surface * POP_MAX_PAR_CASE
-
-    La population est plafonnée à K et ne peut pas devenir négative.
-
-    populations : np.ndarray float64 (nb_pays,) — modifié en place
-    surfaces    : np.ndarray int64 (nb_pays,)   — surface actuelle par pays
-    """
+    """Applique un tick de croissance logistique à toutes les populations."""
     # Capacité maximale par pays (min 1 pour éviter la division par zéro)
     capacites = np.maximum(surfaces * POP_MAX_PAR_CASE, 1).astype(np.float64)
 
@@ -56,3 +48,14 @@ def faire_croitre(populations, surfaces):
 
     # Clamp : entre 0 et la capacité
     np.clip(populations, 0.0, capacites, out=populations)
+    return dp
+
+
+def faire_croitre_or(ors, surfaces):
+    """Incrémente l'or de chaque pays en fonction de sa surface."""
+    ors += surfaces * OR_PAR_CASE_PAR_SECONDE
+
+
+def taux_croissance(surface):
+    """Retourne le taux de croissance de population approxé (pop/s) pour une surface donnée."""
+    return float(surface) * OR_PAR_CASE_PAR_SECONDE

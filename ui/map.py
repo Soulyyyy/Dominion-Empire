@@ -2,6 +2,7 @@ import tkinter as tk
 from PIL import Image
 import numpy as np
 from ui.map_terrain import generer_fbm, charger_carte_reelle
+from models.chargeur_terrains import COULEURS as _COULEURS_TERRAINS
 
 
 class Map:
@@ -14,19 +15,8 @@ class Map:
     # Chaque case du terrain est affichée avec ce nombre de pixels de côté
     TAILLE_PIXEL = 2
 
-    # Couleur RGB associée à chaque type de terrain (index = valeur dans self.terrain)
-    # 0=océan, 1=plaine, 2=forêt, 3=désert, 4=montagne, 5=neige
-    COULEURS_TERRAIN = np.array([
-        [ 66, 128, 176],   # 0 - océan (bleu)
-        [190, 210, 138],   # 1 - plaine (vert clair)
-        [110, 160,  75],   # 2 - forêt (vert foncé)
-        [228, 211, 166],   # 3 - désert (beige)
-        [242, 242, 242],   # 4 - montagne (gris clair)
-        [250, 252, 255],   # 5 - neige (blanc)
-    ], dtype=np.uint8)
-
-    # Longueur des bras du curseur en croix (en pixels sur le canvas)
-    LONGUEUR_BRAS_CURSEUR = 16
+    # Couleurs RGB chargées depuis data/terrains.csv (index = valeur dans self.terrain)
+    COULEURS_TERRAIN = _COULEURS_TERRAINS
 
     def __init__(self, master, hauteur, largeur, use_real_map=False, map_image_path=None):
         self.master = master
@@ -60,7 +50,7 @@ class Map:
         self.largeur_canvas = canvas_largeur if canvas_largeur is not None else self.largeur * self.TAILLE_PIXEL
         self.hauteur_canvas = canvas_hauteur if canvas_hauteur is not None else self.hauteur * self.TAILLE_PIXEL
 
-        self.canvas = tk.Canvas(self.master, width=self.largeur_canvas, height=self.hauteur_canvas, cursor="none", bg="#000")
+        self.canvas = tk.Canvas(self.master, width=self.largeur_canvas, height=self.hauteur_canvas, bg="#000")
         self.canvas.pack()
 
         if self.image_rgb_affichage is not None:
@@ -84,6 +74,10 @@ class Map:
 
         self.img_item = self.canvas.create_image(0, 0, anchor="nw")
 
+        # Données pour les labels pays (mis à jour chaque seconde depuis jeu.py)
+        self._data_labels = {}   # idx → (nom, population, nb_cases, cy_t, cx_t)
+        self._label_canvas_items = []
+
         # Pixels du terrain pur mis en cache (sert de base pour le rendu des territoires)
         self.pixels_terrain = np.array(self.image_base, dtype=np.uint8)
         # Image de jeu = terrain + couleurs des pays. Au départ, c'est juste le terrain.
@@ -92,17 +86,13 @@ class Map:
         self._redessiner()
 
         # Les deux lignes du curseur en croix, cachées par défaut
-        couleur_curseur = "#888888"
-        self.ligne_croix_h = self.canvas.create_line(0, 0, 0, 0, fill=couleur_curseur, width=1, state="hidden")
-        self.ligne_croix_v = self.canvas.create_line(0, 0, 0, 0, fill=couleur_curseur, width=1, state="hidden")
+
 
         # Branchement des événements souris
         self.canvas.bind("<MouseWheel>", self._on_molette)
         self.canvas.bind("<ButtonPress-1>", self._on_debut_drag)
         self.canvas.bind("<B1-Motion>", self._on_drag)
         self.canvas.bind("<ButtonRelease-1>", self._on_fin_drag)
-        self.canvas.bind("<Motion>", self._on_mouvement_souris)
-        self.canvas.bind("<Leave>", self._on_sortie_souris)
 
         # Rappel optionnel déclenché lors d'un clic simple (sans drag) en mode jeu
         self._rappel_conquete = None
@@ -136,6 +126,8 @@ class Map:
         self.canvas.itemconfig(self.img_item, image=self.img_tk)
         # Si un marqueur de placement est actif, on met à jour sa position selon le zoom/pan
         self._mettre_a_jour_marqueur_canvas()
+        # Repositionne les labels existants (déplacement léger, pas de re-création)
+        self._repositionner_labels()
 
     def placer_joueur(self, couleur, cy, cx, rayon=6):
         """Place le territoire de départ du joueur à (cy, cx) avec la couleur donnée.
@@ -223,12 +215,166 @@ class Map:
     def finaliser_placement(self):
         """Désactive le mode placement, retire le marqueur et restaure les handlers normaux."""
         self.canvas.bind("<ButtonPress-1>", self._on_debut_drag)
-        self.canvas.config(cursor="none")
+
         # Supprime le cercle indicateur
         self._pos_marqueur_terrain = None
         if hasattr(self, '_marqueur_canvas') and self._marqueur_canvas is not None:
             self.canvas.delete(self._marqueur_canvas)
             self._marqueur_canvas = None
+
+    def rafraichir_labels(self, noms, populations):
+        """Met à jour les données de label pour chaque pays.
+
+        Appelé depuis jeu.py toutes les secondes. Le rendu lui-même a lieu dans
+        _dessiner_labels() à chaque _redessiner() pour suivre zoom/pan.
+        """
+        data = {}
+        for idx, nom in enumerate(noms):
+            masque = (self.proprietaire == idx)
+            nb_cases = int(np.count_nonzero(masque))
+            if nb_cases == 0:
+                continue
+            ys, xs = np.where(masque)
+            data[idx] = (
+                nom,
+                int(populations[idx]),
+                nb_cases,
+                float(np.mean(ys)),
+                float(np.mean(xs)),
+            )
+        self._data_labels = data
+
+    def rafraichir_labels(self, noms, populations):
+        """Met à jour les données de label pour chaque pays (appelé 1×/s).
+
+        Recrée les items canvas une fois par seconde, puis laisse _repositionner_labels()
+        les déplacer à chaque frame sans les recréer.
+        """
+        MIN_CASES = 150
+        data = {}
+        for idx, nom in enumerate(noms):
+            masque = (self.proprietaire == idx)
+            nb_cases = int(np.count_nonzero(masque))
+            if nb_cases < MIN_CASES:
+                continue
+            ys, xs = np.where(masque)
+            data[idx] = (
+                nom,
+                int(populations[idx]),
+                nb_cases,
+                float(np.mean(ys)),
+                float(np.mean(xs)),
+            )
+        self._data_labels = data
+        self._reconstruire_labels()  # création des items canvas une seule fois
+
+    def _reconstruire_labels(self):
+        """Supprime et recrée les items canvas pour tous les labels.
+
+        Appelé uniquement depuis rafraichir_labels (1×/s).
+        Stocke la structure des items pour que _repositionner_labels puisse les déplacer.
+        """
+        for item in self._label_canvas_items:
+            self.canvas.delete(item)
+        self._label_canvas_items = []
+        # Chaque entrée : (item_ombre_nom, item_nom, item_ombre_pop, item_pop, cy_t, cx_t, gap)
+        self._label_structs = []
+
+        if not self._data_labels:
+            return
+
+        font_size = max(7, min(14, int(self.zoom * 3.5)))
+        font_pop  = max(6, font_size - 1)
+        gap = font_size // 2 + 1
+
+        def _fmt_pop(n):
+            if n >= 1_000_000:
+                return f"{n/1_000_000:.1f}M"
+            if n >= 1_000:
+                return f"{n//1_000}K"
+            return str(n)
+
+        for idx, (nom, pop, nb_cases, cy_t, cx_t) in self._data_labels.items():
+            # Position initiale (sera mise à jour par _repositionner_labels)
+            cx_c = (cx_t - self.pan_x) * self.zoom
+            cy_c = (cy_t - self.pan_y) * self.zoom
+
+            shadow_nom = self.canvas.create_text(
+                cx_c + 1, cy_c - gap + 1, text=nom,
+                fill="#000000", font=("Courier", font_size, "bold"), anchor="center")
+            text_nom = self.canvas.create_text(
+                cx_c, cy_c - gap, text=nom,
+                fill="#ffffff", font=("Courier", font_size, "bold"), anchor="center")
+            pop_txt = _fmt_pop(pop)
+            shadow_pop = self.canvas.create_text(
+                cx_c + 1, cy_c + gap + 1, text=pop_txt,
+                fill="#000000", font=("Courier", font_pop), anchor="center")
+            text_pop = self.canvas.create_text(
+                cx_c, cy_c + gap, text=pop_txt,
+                fill="#ccddee", font=("Courier", font_pop), anchor="center")
+
+            self._label_canvas_items += [shadow_nom, text_nom, shadow_pop, text_pop]
+            self._label_structs.append(
+                (shadow_nom, text_nom, shadow_pop, text_pop, cy_t, cx_t, gap))
+
+    def _repositionner_labels(self):
+        """Déplace les labels existants selon le pan/zoom courant (appelé à chaque frame).
+
+        N'interagit qu'avec les coordonnées — aucun item n'est créé ou supprimé.
+        """
+        if not hasattr(self, '_label_structs'):
+            return
+        for shadow_nom, text_nom, shadow_pop, text_pop, cy_t, cx_t, gap in self._label_structs:
+            cx_c = (cx_t - self.pan_x) * self.zoom
+            cy_c = (cy_t - self.pan_y) * self.zoom
+            visible = (0 <= cx_c <= self.largeur_canvas and 0 <= cy_c <= self.hauteur_canvas)
+            state = "normal" if visible else "hidden"
+            for item, ox, oy in ((shadow_nom, 1, -gap + 1), (text_nom, 0, -gap),
+                                  (shadow_pop, 1, gap + 1),  (text_pop,  0,  gap)):
+                self.canvas.coords(item, cx_c + ox, cy_c + oy)
+                self.canvas.itemconfig(item, state=state)
+
+    def zoomer_vers(self, cy, cx, zoom_cible=None, steps=24, delai_ms=35):
+        """Anime un zoom progressif centré sur la position terrain (cy, cx).
+
+        cy, cx      : coordonnées terrain (ligne, colonne) de la cible
+        zoom_cible  : niveau de zoom final (None = 4 × zoom_minimum)
+        steps       : nombre de frames de l'animation
+        delai_ms    : délai entre deux frames en millisecondes
+        """
+        if zoom_cible is None:
+            zoom_cible = min(self.zoom_minimum * 5, 8.0)
+
+        zoom_debut  = self.zoom
+        pan_x_debut = self.pan_x
+        pan_y_debut = self.pan_y
+
+        # Pan cible pour centrer (cy, cx) sur l'écran au zoom final
+        pan_x_cible = cx - self.largeur_canvas  / (2.0 * zoom_cible)
+        pan_y_cible = cy - self.hauteur_canvas / (2.0 * zoom_cible)
+
+        largeur_image, hauteur_image = self.image_base.size
+
+        def _clamp_pan(px, py, z):
+            lv = self.largeur_canvas  / z
+            hv = self.hauteur_canvas / z
+            return (max(0.0, min(px, largeur_image - lv)),
+                    max(0.0, min(py, hauteur_image - hv)))
+
+        pan_x_cible, pan_y_cible = _clamp_pan(pan_x_cible, pan_y_cible, zoom_cible)
+
+        def _step(i):
+            t = i / steps
+            # ease-out cubique : avance vite au début, ralentit à la fin
+            ease = 1.0 - (1.0 - t) ** 3
+            self.zoom  = zoom_debut  + (zoom_cible  - zoom_debut)  * ease
+            self.pan_x = pan_x_debut + (pan_x_cible - pan_x_debut) * ease
+            self.pan_y = pan_y_debut + (pan_y_cible - pan_y_debut) * ease
+            self._redessiner()
+            if i < steps:
+                self.canvas.after(delai_ms, _step, i + 1)
+
+        _step(1)
 
     # ------------------------------------------------------------------
     # Gestion des territoires
@@ -349,20 +495,6 @@ class Map:
     # Gestion des événements souris
     # ------------------------------------------------------------------
 
-    def _on_mouvement_souris(self, evenement):
-        """Déplace le curseur en croix à la position de la souris."""
-        souris_x = evenement.x
-        souris_y = evenement.y
-        bras = self.LONGUEUR_BRAS_CURSEUR
-        self.canvas.coords(self.ligne_croix_h, souris_x - bras, souris_y, souris_x + bras, souris_y)
-        self.canvas.coords(self.ligne_croix_v, souris_x, souris_y - bras, souris_x, souris_y + bras)
-        self.canvas.itemconfig(self.ligne_croix_h, state="normal")
-        self.canvas.itemconfig(self.ligne_croix_v, state="normal")
-
-    def _on_sortie_souris(self, evenement):
-        """Cache le curseur en croix quand la souris quitte le canvas."""
-        self.canvas.itemconfig(self.ligne_croix_h, state="hidden")
-        self.canvas.itemconfig(self.ligne_croix_v, state="hidden")
 
     def _on_molette(self, evenement):
         """Zoom avant ou arrière centré sur la position de la souris."""
@@ -406,6 +538,17 @@ class Map:
         if self.terrain_np[cy, cx] == 0:
             return
         self._rappel_conquete(cy, cx)
+
+    def canvas_vers_terrain(self, canvas_x, canvas_y):
+        """Convertit des coordonnées canvas en indices (col, row) du terrain.
+
+        Retourne (None, None) si hors limites.
+        """
+        col = int(self.pan_x + canvas_x / self.zoom)
+        row = int(self.pan_y + canvas_y / self.zoom)
+        if 0 <= row < self.hauteur and 0 <= col < self.largeur:
+            return col, row
+        return None, None
 
     def activer_mode_conquete(self, rappel_conquete):
         """Active le mode conquête : chaque clic simple (sans drag) appelle rappel_conquete(cy, cx)."""
