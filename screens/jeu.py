@@ -217,6 +217,16 @@ class Jeu(tk.Frame):
         self.soldats_en_mission += soldats_envoyes
         self._cible_conquete = (cy, cx)
 
+        surfaces = pop_moteur.calculer_surfaces(self.map.proprietaire, self.nb_bots + 1)
+        surface_joueur = int(surfaces[self.index_joueur])
+        self.hud.mettre_a_jour(
+            self.populations[self.index_joueur],
+            self.soldats_en_mission,
+            surface_joueur,
+            self._surface_totale_terre,
+            self._cible_conquete
+        )
+
     def _tick(self):
         """Un tour de jeu : bots s'expansent auto, joueur s'expanse vers sa cible s'il a des soldats."""
         # Les bots s'étendent automatiquement (indices 0..nb_bots-1)
@@ -245,6 +255,7 @@ class Jeu(tk.Frame):
             self.populations[self.index_joueur],
             self.soldats_en_mission,
             surface_joueur,
-            self._surface_totale_terre
+            self._surface_totale_terre,
+            self._cible_conquete
         )
         self.after(INTERVALLE_POP_MS, self._tick_population)

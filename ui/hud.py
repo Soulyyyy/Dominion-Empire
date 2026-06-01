@@ -1,14 +1,17 @@
 import tkinter as tk
+from models.moteur_population import POP_MAX_PAR_CASE, TAUX_CROISSANCE
 
 
 # Hauteur du bandeau HUD en pixels
-HAUTEUR_HUD = 62
+HAUTEUR_HUD = 86
 
 # Palette de couleurs (cohérente avec le reste du projet)
 FOND_HUD            = "#0d1117"
 BORD_HUD            = "#a08855"
 TEXTE_LABEL         = "#8899aa"
 TEXTE_VALEUR        = "#f0e2b7"
+TEXTE_SECONDARY     = "#6b7f99"
+COULEUR_INFO        = "#70d7ff"
 COULEUR_RESERVE     = "#50c878"   # vert : soldats en réserve
 COULEUR_MISSION     = "#e05050"   # rouge : soldats en mission
 COULEUR_BARRE_FOND  = "#1e2a3a"
@@ -51,6 +54,7 @@ class Hud(tk.Canvas):
 
         # Fraction de l'armée envoyée lors d'un clic de conquête (0.0 = rien, 1.0 = tout)
         self.ratio_envoye = 0.5
+        self._population_actuelle = 0
 
         self._slider_en_drag = False
         self._construire_ui()
@@ -91,10 +95,13 @@ class Hud(tk.Canvas):
         x2 = x_sep1 + 14
         self.create_text(x2, 12, text="POPULATION",
                          fill=TEXTE_LABEL, font=("Courier", 8), anchor="w")
-        self._lbl_pop = self.create_text(x2, mid + 8, text="0",
-                                          fill=TEXTE_VALEUR, font=("Courier", 14, "bold"), anchor="w")
+        self._lbl_pop = self.create_text(x2, mid + 4, text="0",
+                                          fill=TEXTE_VALEUR, font=("Courier", 16, "bold"), anchor="w")
+        self._lbl_croissance = self.create_text(x2, mid + 28,
+                                                text="+0/s", fill=COULEUR_INFO,
+                                                font=("Courier", 8), anchor="w")
 
-        x_sep2 = x2 + 135
+        x_sep2 = x2 + 160
         self._sep(x_sep2)
 
         # ---- Zone 3 : Armée (réserve vs en mission) ----
@@ -141,10 +148,14 @@ class Hud(tk.Canvas):
         x4 = x_sep3 + 14
         self.create_text(x4, 12, text="TERRITOIRE",
                          fill=TEXTE_LABEL, font=("Courier", 8), anchor="w")
-        self._lbl_territoire = self.create_text(x4, mid + 8, text="0.0%",
-                                                 fill=TEXTE_VALEUR, font=("Courier", 14, "bold"), anchor="w")
+        self._lbl_territoire = self.create_text(x4, mid + 4, text="0.0%",
+                                                 fill=TEXTE_VALEUR, font=("Courier", 16, "bold"), anchor="w")
+        self._lbl_surface = self.create_text(x4, mid + 28,
+                                             text="0 / 0 cases",
+                                             fill=TEXTE_SECONDARY,
+                                             font=("Courier", 8), anchor="w")
 
-        x_sep4 = x4 + 120
+        x_sep4 = x4 + 150
         self._sep(x_sep4)
 
         # ---- Zone 5 : Slider % armée envoyée ----
@@ -168,8 +179,13 @@ class Hud(tk.Canvas):
         self._curseur = self.create_oval(cx - 8, slider_y - 8, cx + 8, slider_y + 8,
                                           fill=COULEUR_SLIDER_BTN, outline=BORD_HUD, width=2)
         self._lbl_ratio = self.create_text(
-            (slider_x_min + slider_x_max) // 2, h - 10,
-            text="50%", fill=TEXTE_VALEUR, font=("Courier", 9, "bold"), anchor="center")
+            (slider_x_min + slider_x_max) // 2, h - 18,
+            text="50%\n0 soldats", fill=TEXTE_VALEUR,
+            font=("Courier", 9, "bold"), anchor="center")
+        self._lbl_cible = self.create_text(
+            slider_x_min, h - 10,
+            text="Cible : aucune", fill=TEXTE_SECONDARY,
+            font=("Courier", 8), anchor="w")
 
         self._slider_x_min = slider_x_min
         self._slider_x_max = slider_x_max
@@ -202,26 +218,38 @@ class Hud(tk.Canvas):
         x = self._slider_x_min + int(self.ratio_envoye * (self._slider_x_max - self._slider_x_min))
         y = self._slider_y
         self.coords(self._curseur, x - 8, y - 8, x + 8, y + 8)
-        self.itemconfig(self._lbl_ratio, text=f"{int(self.ratio_envoye * 100)}%")
+        soldats = _fmt(int(self.ratio_envoye * self._population_actuelle))
+        self.itemconfig(self._lbl_ratio,
+                        text=f"{int(self.ratio_envoye * 100)}%\n{soldats} soldats")
+
+    def _calculer_croissance(self, population, surface_joueur):
+        """Calcule la croissance estimée par seconde sur le territoire actuel."""
+        capacite = max(surface_joueur * POP_MAX_PAR_CASE, 1)
+        dp = TAUX_CROISSANCE * population * (1.0 - population / capacite)
+        return int(max(0, dp))
 
     # ------------------------------------------------------------------
     # Mise à jour des valeurs affichées
     # ------------------------------------------------------------------
 
-    def mettre_a_jour(self, population, soldats_en_mission, surface_joueur, surface_totale_terre):
+    def mettre_a_jour(self, population, soldats_en_mission, surface_joueur, surface_totale_terre, cible_conquete=None):
         """Rafraîchit tous les indicateurs du HUD.
 
         population           : float — population totale du joueur
         soldats_en_mission   : int   — soldats actuellement en train de conquérir
         surface_joueur       : int   — cases possédées
         surface_totale_terre : int   — cases de terre totales sur la carte
+        cible_conquete       : tuple ou None — coordonnées terrain visées
         """
         pop = int(population)
+        self._population_actuelle = pop
         en_mission = min(soldats_en_mission, pop)
         en_reserve = max(0, pop - en_mission)
 
         # Population
         self.itemconfig(self._lbl_pop, text=_fmt(pop))
+        croissance = self._calculer_croissance(pop, surface_joueur)
+        self.itemconfig(self._lbl_croissance, text=f"+{_fmt(croissance)}/s")
 
         # Compteurs armée
         self.itemconfig(self._lbl_reserve, text=_fmt(en_reserve))
@@ -239,3 +267,12 @@ class Hud(tk.Canvas):
         # Territoire
         pct = (surface_joueur / surface_totale_terre * 100) if surface_totale_terre > 0 else 0.0
         self.itemconfig(self._lbl_territoire, text=f"{pct:.1f}%")
+        self.itemconfig(self._lbl_surface,
+                        text=f"{surface_joueur} / {surface_totale_terre} cases")
+
+        # Cible de conquête
+        cible_texte = "aucune" if cible_conquete is None else f"{cible_conquete[0]},{cible_conquete[1]}"
+        self.itemconfig(self._lbl_cible, text=f"Cible : {cible_texte}")
+
+        # Mise à jour du ratio avec le dernier nombre de soldats calculé
+        self._repositionner_curseur()
