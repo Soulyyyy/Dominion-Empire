@@ -70,6 +70,143 @@ def generer_fbm(hauteur, largeur):
     terrain = (carte_hauteur > niveau_mer).astype(np.int8).tolist()
     return terrain, None
 
+def attribuer_types_terrain(terrain):
+    """
+    Transforme une carte 0/1 issue de generer_fbm en carte avec types de terrain.
+
+    Codes :
+    0 = océan
+    1 = plaine
+    2 = forêt
+    3 = désert
+    4 = montagne
+    5 = neige
+    """
+
+    hauteur = len(terrain)
+    largeur = len(terrain[0])
+
+    rng = np.random.default_rng(randint(0, 2**31 - 1))
+    terrain_np = np.array(terrain, dtype=np.int8)
+
+    def resize_bilinear(coarse, out_h, out_w):
+        h0, w0 = coarse.shape
+        coord_x = np.linspace(0, w0 - 1, out_w)
+        coord_y = np.linspace(0, h0 - 1, out_h)
+        xx, yy = np.meshgrid(coord_x, coord_y)
+        ix = np.floor(xx).astype(np.int32)
+        iy = np.floor(yy).astype(np.int32)
+        fx = xx - ix
+        fy = yy - iy
+        ix1 = np.minimum(ix + 1, w0 - 1)
+        iy1 = np.minimum(iy + 1, h0 - 1)
+
+        return (
+            coarse[iy, ix] * (1 - fx) * (1 - fy)
+            + coarse[iy, ix1] * fx * (1 - fy)
+            + coarse[iy1, ix] * (1 - fx) * fy
+            + coarse[iy1, ix1] * fx * fy
+        )
+
+    def lissage_moyenne(carte, passes=2):
+        for _ in range(passes):
+            carte = (
+                np.roll(carte, 1, axis=0)
+                + np.roll(carte, -1, axis=0)
+                + np.roll(carte, 1, axis=1)
+                + np.roll(carte, -1, axis=1)
+                + carte * 4
+            ) / 8.0
+        return carte
+
+    coarse_h = max(5, min(10, hauteur // 12))
+    coarse_w = max(5, min(10, largeur // 12))
+    latitude_coarse = np.linspace(0.0, 1.0, coarse_h)[:, None]
+
+    temperature_coarse = np.clip(
+        rng.normal(0.52, 0.18, (coarse_h, coarse_w))
+        + (1.0 - np.abs(latitude_coarse - 0.45) * 1.5) * 0.35,
+        0.0,
+        1.0,
+    )
+    humidite_coarse = np.clip(
+        rng.normal(0.5, 0.18, (coarse_h, coarse_w))
+        + np.exp(-((latitude_coarse - 0.33) / 0.22) ** 2) * 0.35
+        - np.exp(-((latitude_coarse - 0.9) / 0.18) ** 2) * 0.18,
+        0.0,
+        1.0,
+    )
+    relief_coarse = np.clip(
+        rng.normal(0.34, 0.13, (coarse_h, coarse_w))
+        + np.abs(np.sin(latitude_coarse * np.pi)) * 0.22
+        + rng.uniform(-0.08, 0.08, (coarse_h, coarse_w)),
+        0.0,
+        1.0,
+    )
+
+    temperature_coarse = lissage_moyenne(temperature_coarse, passes=2)
+    humidite_coarse = lissage_moyenne(humidite_coarse, passes=2)
+    relief_coarse = lissage_moyenne(relief_coarse, passes=2)
+
+    temperature = resize_bilinear(temperature_coarse, hauteur, largeur)
+    humidite = resize_bilinear(humidite_coarse, hauteur, largeur)
+    relief = resize_bilinear(relief_coarse, hauteur, largeur)
+
+    nouvelle_carte = np.zeros((hauteur, largeur), dtype=np.int8)
+    hasard = rng.random((hauteur, largeur))
+
+    for i in range(hauteur):
+        for j in range(largeur):
+            if terrain_np[i, j] == 0:
+                nouvelle_carte[i, j] = 0
+                continue
+
+            temp = temperature[i, j]
+            hum = humidite[i, j]
+            rel = relief[i, j]
+            h = hasard[i, j]
+
+            if temp < 0.22:
+                nouvelle_carte[i, j] = 5 if hum > 0.40 else 4
+            elif temp < 0.42:
+                if hum > 0.60:
+                    nouvelle_carte[i, j] = 2
+                elif hum < 0.28:
+                    nouvelle_carte[i, j] = 3
+                elif rel > 0.60:
+                    nouvelle_carte[i, j] = 4
+                else:
+                    nouvelle_carte[i, j] = 1
+            elif temp > 0.80 and hum < 0.34:
+                nouvelle_carte[i, j] = 3
+            elif rel > 0.70 and h < 0.80:
+                nouvelle_carte[i, j] = 4
+            elif hum > 0.58:
+                nouvelle_carte[i, j] = 2
+            elif hum < 0.30:
+                nouvelle_carte[i, j] = 3
+            elif h < 0.12 and rel > 0.55:
+                nouvelle_carte[i, j] = 4
+            else:
+                nouvelle_carte[i, j] = 1
+
+    def filtre_majoritaire(carte, rayon):
+        copie = carte.copy()
+        for i in range(hauteur):
+            for j in range(largeur):
+                if carte[i, j] == 0:
+                    continue
+                voisinage = carte[max(0, i - rayon) : min(hauteur, i + rayon + 1), max(0, j - rayon) : min(largeur, j + rayon + 1)]
+                valeurs, comptes = np.unique(voisinage, return_counts=True)
+                type_majoritaire = valeurs[np.argmax(comptes)]
+                if type_majoritaire != carte[i, j] and comptes.max() >= (voisinage.size * 0.55):
+                    copie[i, j] = type_majoritaire
+        return copie
+
+    nouvelle_carte = filtre_majoritaire(nouvelle_carte, rayon=2)
+    nouvelle_carte = filtre_majoritaire(nouvelle_carte, rayon=1)
+
+    return nouvelle_carte.tolist()
 
 def charger_carte_reelle(chemin_image, hauteur, largeur):
     """Charge une image de carte du monde et détecte les types de terrain par analyse des couleurs.

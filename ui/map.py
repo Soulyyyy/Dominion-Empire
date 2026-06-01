@@ -1,7 +1,7 @@
 import tkinter as tk
 from PIL import Image
 import numpy as np
-from ui.map_terrain import generer_fbm, charger_carte_reelle
+from ui.map_terrain import attribuer_types_terrain, generer_fbm, charger_carte_reelle
 
 
 class Map:
@@ -42,6 +42,7 @@ class Map:
         else:
             # Génère un terrain procédural avec un algorithme de bruit fractal (FBM)
             self.terrain, _ = generer_fbm(hauteur, largeur)
+            self.terrain = attribuer_types_terrain(self.terrain)
 
         # Version numpy du terrain, mise en cache pour éviter de la recalculer à chaque tick
         self.terrain_np = np.array(self.terrain, dtype=np.int8)
