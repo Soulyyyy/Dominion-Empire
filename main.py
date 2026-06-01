@@ -3,6 +3,7 @@ from screens.menu import MenuPrincipal
 from screens.choix_map import MenuChoixMap
 from screens.credits import Credits
 from screens.jeu import Jeu
+import ui.musique as musique
 
 
 class App(tk.Tk):
@@ -11,9 +12,9 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Dominion Empire")
-        self.geometry("1600x800")
-        # On empêche le redimensionnement pour garder un affichage cohérent
-        self.resizable(False, False)
+        self.attributes('-fullscreen', True)
+        self.W = self.winfo_screenwidth()
+        self.H = self.winfo_screenheight()
         # Nom de l'écran actuellement affiché (sert à savoir quel Frame créer)
         self.nom_ecran_actuel = "menu"
         # Type de carte choisi par le joueur ("imaginaire" ou "reelle")
@@ -30,15 +31,11 @@ class App(tk.Tk):
         """Détruit l'écran actuel et en crée un nouveau."""
         self.ecran_actuel.destroy()
         self.nom_ecran_actuel = nom_ecran
-        # La fenêtre s'élargit pour accueillir le HUD uniquement en mode jeu
-        if nom_ecran == "jeu":
-            self.geometry("1600x862")
-        else:
-            self.geometry("1600x800")
         self._afficher_ecran()
 
     def _afficher_ecran(self):
         """Crée le bon Frame selon nom_ecran_actuel et l'affiche en plein écran."""
+        musique.jouer(self.nom_ecran_actuel)
         if self.nom_ecran_actuel == "menu":
             self.ecran_actuel = MenuPrincipal(self, self.aller_choix_map, self.aller_credits)
         elif self.nom_ecran_actuel == "choix_map":
