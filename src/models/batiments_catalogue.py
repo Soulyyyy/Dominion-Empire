@@ -1,9 +1,6 @@
-"""
-Catalogue centralisé de tous les bâtiments achetables.
-Chaque entrée définit : clé interne, nom affiché, description, coût en or.
-"""
+# Structures (bâtiments, bateaux, bombes) — à implémenter plus tard.
+CATALOGUE = []
 
-CATALOGUE = [
     {
         "cle":         "ville",
         "nom":         "Ville",

@@ -1,6 +1,5 @@
 import math
 
-
 class FadeIn:
     """Animation qui fait apparaître un élément progressivement (de transparent à opaque).
 
@@ -56,3 +55,10 @@ class Sway:
         self.fonction_sway(self.amplitude * math.sin(self.angle_courant))
         self.angle_courant += self.vitesse
         self.canvas.after(self.intervalle_ms, self.tick)
+        
+def animer_sway(decalage_x, boutons, corde_gauche, corde_droite):
+    """Appelé à chaque frame du balancement : déplace le bouton Jouer."""
+    for bouton in boutons:
+        bouton.set_sway(decalage_x)
+    corde_gauche.update(decalage_x)
+    corde_droite.update(decalage_x)

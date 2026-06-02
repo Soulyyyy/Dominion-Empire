@@ -23,11 +23,10 @@ class Corde:
     EPAISSEUR_RAYURE = 2         # épaisseur de chaque rayure en pixels
     INCLINAISON_RAYURE = 0.55    # facteur d'inclinaison des rayures par rapport à la tangente
 
-    def __init__(self, canvas, ancrage_x, ancrage_y, bx_repos, by_repos, longueur, nb_points=50, epaisseur=5):
+    def __init__(self, canvas, ancrage_x, bx_repos, by_repos, longueur, nb_points=50, epaisseur=5):
         self.canvas = canvas
         # Point d'attache haut de la corde (fixe, ne bouge pas)
         self.ancrage_x = ancrage_x
-        self.ancrage_y = ancrage_y
         # Position de repos de l'extrémité basse (avant balancement)
         self.bx_repos = bx_repos
         self.by_repos = by_repos
@@ -107,14 +106,14 @@ class Corde:
 
         # La "flèche" (droop) est la courbure vers le bas due au poids de la corde.
         # Plus la corde est longue par rapport à la distance directe, plus elle pend.
-        distance_directe = math.hypot(extremite_x - self.ancrage_x, extremite_y - self.ancrage_y)
+        distance_directe = math.hypot(extremite_x - self.ancrage_x, extremite_y)
         mou = max(0.0, self.longueur - distance_directe)
         fleche = math.sqrt(mou * self.longueur / 8)
 
         # Les trois points de la courbe de Bézier :
         # p0 = accroche en haut, p1 = point de contrôle au milieu (abaissé par la flèche), p2 = extrémité basse
-        p0 = (self.ancrage_x, self.ancrage_y)
-        p1 = ((self.ancrage_x + extremite_x) / 2, (self.ancrage_y + extremite_y) / 2 + fleche)
+        p0 = (self.ancrage_x, 0)
+        p1 = ((self.ancrage_x + extremite_x) / 2, extremite_y / 2 + fleche)
         p2 = (extremite_x, extremite_y)
 
         nombre_points = self.nb_points

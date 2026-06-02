@@ -3,7 +3,7 @@ import os
 
 
 # Chemin vers le fichier CSV des bots, relatif à la racine du projet
-CHEMIN_CSV_BOTS = os.path.join(os.path.dirname(__file__), "..", "data", "bots.csv")
+CHEMIN_CSV_BOTS = os.path.join(os.path.dirname(__file__), "../..", "data", "bots.csv")
 
 
 def charger_bots(nb_bots):
