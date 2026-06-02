@@ -1,5 +1,5 @@
 import tkinter as tk
-from ui.arriere_plan import ArrierePlan
+from ui.menu.arriere_plan import ArrierePlan
 
 
 class Credits(tk.Frame):

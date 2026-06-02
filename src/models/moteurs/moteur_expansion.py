@@ -1,15 +1,4 @@
-﻿"""moteur_expansion.py — Expansion territoriale simple et organique."""
-
-import numpy as np
-
-
-# -----------------------------------------------------------------------
-# API publique
-# -----------------------------------------------------------------------
-
-def reinitialiser_files():
-    """Compat : plus d'état persistant, ne fait rien."""
-    pass
+﻿import numpy as np
 
 
 def expansion_un_pays(index_pays, proprietaire, terrain_np, vitesse,

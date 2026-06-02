@@ -1,10 +1,10 @@
 import tkinter as tk
 import math
-from ui.arriere_plan import ArrierePlan
-from ui.logo import Logo
-from ui.bouton import Bouton
-from ui.animations import FadeIn, Sway, animer_sway
-from ui.corde import Corde
+from ui.menu.arriere_plan import ArrierePlan
+from ui.menu.logo import Logo
+from ui.menu.bouton import Bouton
+from ui.menu.animations import FadeIn, Sway, animer_sway
+from ui.menu.corde import Corde
 
 # Décalage horizontal depuis le bord du bouton pour placer les attaches des cordes
 MARGE_ACCROCHE_CORDE = 30

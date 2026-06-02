@@ -89,15 +89,32 @@ class SelecteurNombre:
         # Apparition différée pour s'intégrer dans la cascade d'animations de l'écran
         canvas.after(delai_apparition_ms, self._afficher)
 
-    # ------------------------------------------------------------------
-    # Méthodes privées
-    # ------------------------------------------------------------------
-
     def _attacher_clic(self, item, commande):
         """Attache un clic gauche et le changement de curseur à un item canvas."""
         self.canvas.tag_bind(item, "<Button-1>", commande)
         self.canvas.tag_bind(item, "<Enter>", lambda e: self.canvas.config(cursor="hand2"))
         self.canvas.tag_bind(item, "<Leave>", lambda e: self.canvas.config(cursor=""))
+        # Si le clic est maintenu enfoncé, on répète l'action toutes les 50ms pour une expérience utilisateur fluide
+        self.canvas.tag_bind(item, "<ButtonPress-1>", lambda e: self._repetition_clic(commande))
+        self.canvas.tag_bind(item, "<ButtonRelease-1>", lambda e: self._arreter_repetition_clic())
+    
+    def _repetition_clic(self, commande):
+        """Répète la commande toutes les 50ms tant que le clic est maintenu."""
+        self._commande_repetee = commande
+        self._repetition_clic_id = self.canvas.after(50, self._executer_repetition_clic)
+    
+    def _executer_repetition_clic(self):
+        """Exécute la commande répétée et planifie la suivante."""
+        if hasattr(self, "_commande_repetee"):
+            self._commande_repetee(None)  # On peut passer None car la commande n'utilise pas l'événement
+            self._repetition_clic_id = self.canvas.after(50, self._executer_repetition_clic)
+        
+    def _arreter_repetition_clic(self):
+        """Arrête la répétition du clic."""
+        if hasattr(self, "_commande_repetee"):
+            self.canvas.after_cancel(self._repetition_clic_id)
+            del self._commande_repetee
+            del self._repetition_clic_id
 
     def _afficher(self):
         """Rend tous les éléments du widget visibles."""

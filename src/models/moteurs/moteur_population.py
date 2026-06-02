@@ -3,8 +3,8 @@
 import numpy as np
 
 # Population de départ
-POP_DEPART_HUMAIN = 25_000.0
-POP_DEPART_BOT    = 10_000.0
+POP_DEPART_HUMAIN = 10000.0
+POP_DEPART_BOT    = 5000.0
 
 # Troupes gagnées par case et par seconde
 GAIN_PAR_CASE = 1.5
@@ -13,8 +13,7 @@ GAIN_PAR_CASE = 1.5
 def initialiser_population(nb_pays, index_joueur=-1):
     """Retourne un tableau de populations initiales (un float par pays)."""
     pops = np.full(nb_pays, POP_DEPART_BOT, dtype=np.float64)
-    if 0 <= index_joueur < nb_pays:
-        pops[index_joueur] = POP_DEPART_HUMAIN
+    pops[index_joueur] = POP_DEPART_HUMAIN
     return pops
 
 

@@ -145,17 +145,15 @@ class Map:
         self._mettre_a_jour_marqueur_canvas()
         self._repositionner_labels()
 
-    def placer_joueur(self, couleur, cy, cx, rayon=6):
-        """Place le territoire de départ du joueur à (cy, cx) avec la couleur donnée.
+    def placer_joueur(self, joueur, cy, cx, rayon=6):
+        """Place le territoire de départ du joueur à (cy, cx).
 
         Doit être appelé APRÈS initialiser_pays() pour que l'index joueur soit correct.
-        Retourne l'index attribué au joueur dans self.couleurs_pays.
+        Assigne joueur.index et ajoute sa couleur à self.couleurs_pays.
         """
-        # L'index joueur vient après tous les bots déjà enregistrés
-        index_joueur = len(self.couleurs_pays)
-        self.couleurs_pays.append(couleur)
-        self._peindre_depart(index_joueur, cy, cx, rayon)
-        return index_joueur
+        joueur.index = len(self.couleurs_pays)
+        self.couleurs_pays.append(joueur.couleur)
+        self._peindre_depart(joueur.index, cy, cx, rayon)
 
     def activer_mode_placement(self, rappel_preview):
         """Passe en mode 'placement' : chaque clic sur de la terre appelle rappel_preview(cy, cx).
@@ -244,20 +242,19 @@ class Map:
             self.canvas.delete(self._marqueur_canvas)
             self._marqueur_canvas = None
 
-    def rafraichir_labels(self, noms, populations):
+    def rafraichir_labels(self, pays_list):
         """Recrée les labels nom+population pour chaque pays (appelé 1×/s)."""
         MIN_CASES = 80
         self._label_data = []
-        for idx in range(len(noms)):
-            masque = self.proprietaire == idx
-            nb = int(np.count_nonzero(masque))
-            if nb < MIN_CASES:
+        for p in pays_list:
+            masque = self.proprietaire == p.index
+            if np.count_nonzero(masque) < MIN_CASES:
                 continue
             ys, xs = np.where(masque)
-            pop = int(populations[idx])
+            pop = int(p.population)
             pop_txt = f"{pop // 1000}K" if pop >= 1000 else str(pop)
             self._label_data.append(
-                (f"{noms[idx]}\n{pop_txt}", float(np.mean(ys)), float(np.mean(xs)))
+                (f"{p.nom}\n{pop_txt}", float(np.mean(ys)), float(np.mean(xs)))
             )
         self._repositionner_labels(create=True)
 
@@ -320,31 +317,39 @@ class Map:
 
         self._redessiner()
 
-    # ------------------------------------------------------------------
-    # Gestion des territoires
-    # ------------------------------------------------------------------
-
-    def initialiser_pays(self, couleurs_pays, rayon_depart=5):
+    def initialiser_pays(self, pays_list, rayon_depart=5):
         """Place chaque pays sur une case de terre aléatoire avec un territoire de départ.
 
-        couleurs_pays : liste de tuples (R, G, B) — une couleur par pays
-        rayon_depart  : rayon en cases du disque de départ accordé à chaque pays
+        pays_list   : liste d'objets Pays (Bot) — leur attribut .index est assigné ici
+        rayon_depart: rayon en cases du disque de départ accordé à chaque pays
         """
-        self.couleurs_pays = couleurs_pays
-        nb_pays = len(couleurs_pays)
+        self.couleurs_pays = [p.couleur for p in pays_list]
+        nb_pays = len(pays_list)
 
         # Récupérer toutes les cases de terre disponibles sous forme de tableau [[y, x], ...]
         cases_terre = np.argwhere(self.terrain_np > 0)
-        nb_cases = cases_terre.shape[0]
 
-        # Choisir nb_pays positions distinctes au hasard parmi les cases de terre
+        # Choisir nb_pays positions espacées d'au moins 2× le rayon de départ
+        distance_min = rayon_depart * 2 + 1
         rng = np.random.default_rng()
-        indices_choisis = rng.choice(nb_cases, size=nb_pays, replace=False)
+        positions = []
+        candidats = cases_terre.copy()
+        rng.shuffle(candidats)
+        for candidat in candidats:
+            if len(positions) >= nb_pays:
+                break
+            cy, cx = int(candidat[0]), int(candidat[1])
+            # Rejeter si trop proche d'une position déjà choisie
+            trop_proche = any(
+                abs(cy - py) + abs(cx - px) < distance_min
+                for py, px in positions
+            )
+            if not trop_proche:
+                positions.append((cy, cx))
 
-        for index_pays, idx in enumerate(indices_choisis):
-            cy = int(cases_terre[idx, 0])
-            cx = int(cases_terre[idx, 1])
-            self._peindre_depart(index_pays, cy, cx, rayon_depart)
+        for i, (cy, cx) in enumerate(positions):
+            pays_list[i].index = i
+            self._peindre_depart(i, cy, cx, rayon_depart)
 
     def _peindre_depart(self, index_pays, cy, cx, rayon):
         """Peint un disque de cases de départ pour un pays autour du point (cy, cx).

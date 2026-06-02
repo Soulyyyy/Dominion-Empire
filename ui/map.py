@@ -548,7 +548,3 @@ class Map:
         if 0 <= row < self.hauteur and 0 <= col < self.largeur:
             return col, row
         return None, None
-
-    def activer_mode_conquete(self, rappel_conquete):
-        """Active le mode conquête : chaque clic simple (sans drag) appelle rappel_conquete(cy, cx)."""
-        self._rappel_conquete = rappel_conquete

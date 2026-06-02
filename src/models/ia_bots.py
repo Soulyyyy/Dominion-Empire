@@ -4,7 +4,7 @@ import random
 import numpy as np
 
 
-def choisir_cible(i, populations, proprietaire, terrain_np):
+def choisir_cible(i, proprietaire, terrain_np):
     """Retourne une case cible (y, x) pour le bot i, ou None.
 
     Logique :
@@ -32,7 +32,7 @@ def choisir_cible(i, populations, proprietaire, terrain_np):
         return int(c[0]), int(c[1])
 
     # Sinon : case ennemie adjacente (n'importe laquelle)
-    ennemis = np.argwhere(adj & (proprietaire >= 0))
+    ennemis = np.argwhere(adj & (proprietaire >= 0) & (proprietaire != i))
     if len(ennemis) > 0:
         c = ennemis[random.randint(0, len(ennemis) - 1)]
         return int(c[0]), int(c[1])

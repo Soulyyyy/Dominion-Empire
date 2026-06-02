@@ -1,11 +1,11 @@
 import os
 import tkinter as tk
 from PIL import Image, ImageDraw, ImageFont, ImageTk
-from ui.arriere_plan import ArrierePlan
-from ui.bouton import Bouton
-from ui.animations import FadeIn
-from ui.selecteur_nombre import SelecteurNombre
-from ui.selecteur_couleur import SelecteurCouleur
+from ui.menu.arriere_plan import ArrierePlan
+from ui.menu.bouton import Bouton
+from ui.menu.animations import FadeIn
+from ui.menu.selecteur_nombre import SelecteurNombre
+from ui.menu.selecteur_couleur import SelecteurCouleur
 
 # Chemin vers le fichier image de la carte réelle (doit exister pour jouer en mode réel)
 CHEMIN_CARTE_REELLE = "assets/img/world_map.jpg"
