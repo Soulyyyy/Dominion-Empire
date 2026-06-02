@@ -1,7 +1,7 @@
 import tkinter as tk
 import numpy as np
 from ui.map import Map
-from ui.hud import Hud
+from ui.hud import Hud, HAUTEUR_HUD, BORD_HUD, COULEUR_INFO, TEXTE_VALEUR
 from models.moteur_expansion import expansion_pas, expansion_dirigee
 from models.chargeur_bots import charger_bots
 from models.pays import Joueur
@@ -51,9 +51,10 @@ class Jeu(tk.Frame):
         # Nombre total de pays bots (le joueur s'y ajoute ensuite)
         self.nb_bots = nb_bots
 
-        # On crée la carte (400 lignes × 800 colonnes)
+        # On crée la carte (400 lignes × 800 colonnes) en réservant la place du HUD
         self.map = Map(self, 400, 800, use_real_map=(map_type == "reelle"), map_image_path=map_image_path)
-        self.map.afficher_map(canvas_largeur=master.W, canvas_hauteur=master.H - 62)
+        self.map.afficher_map(canvas_largeur=master.W, canvas_hauteur=master.H - HAUTEUR_HUD)
+        self._creer_classement_overlay()
 
         # Création du joueur humain avec des valeurs de départ vides
         self.joueur = Joueur.creer(NOM_JOUEUR, COULEUR_JOUEUR)
@@ -63,6 +64,7 @@ class Jeu(tk.Frame):
         couleurs_bots = [bot["couleur"] for bot in self.bots]
         self.map.initialiser_pays(couleurs_bots, rayon_depart=RAYON_DEPART)
         self.map.rafraichir_territoires()
+        self.map.activer_mode_interaction(self._actions_possibles, self._action_choisie)
 
         # Surface totale de terre (constante tout au long de la partie)
         self._surface_totale_terre = int(np.count_nonzero(self.map.terrain_np > 0))
@@ -79,6 +81,59 @@ class Jeu(tk.Frame):
         self.map.activer_mode_placement(COULEUR_JOUEUR, self._on_preview_position)
         # Démarrage du compte à rebours
         self._after_timer = self.after(1000, self._tick_compte_a_rebours)
+
+    def _creer_classement_overlay(self):
+        """Crée l'overlay de classement en haut à gauche de la fenêtre."""
+        x0, y0 = 10, 10
+        x1, y1 = 230, 120
+        self._classement_overlay_bg = self.map.canvas.create_rectangle(
+            x0, y0, x1, y1,
+            fill="#101820", outline=BORD_HUD, width=1
+        )
+        self._classement_overlay_title = self.map.canvas.create_text(
+            x0 + 6, y0 + 6,
+            text="CLASSEMENT",
+            fill=COULEUR_INFO,
+            font=("Courier", 9, "bold"),
+            anchor="nw"
+        )
+        self._classement_overlay_items = []
+        for rang in range(4):
+            y = y0 + 26 + rang * 20
+            item = self.map.canvas.create_text(
+                x0 + 6, y,
+                text=f"{rang + 1}. ---",
+                fill=TEXTE_VALEUR,
+                font=("Courier", 9),
+                anchor="nw"
+            )
+            self._classement_overlay_items.append(item)
+
+    def _mettre_a_jour_classement_overlay(self, classement):
+        for rang in range(4):
+            if rang < len(classement):
+                nom, pct, est_joueur = classement[rang]
+                texte = f"{rang + 1}. {nom[:14]:14} {pct:5.1f}%"
+                couleur = COULEUR_INFO if est_joueur else TEXTE_VALEUR
+            else:
+                texte = f"{rang + 1}. ---"
+                couleur = TEXTE_VALEUR
+            self.map.canvas.itemconfig(self._classement_overlay_items[rang],
+                                       text=texte, fill=couleur)
+
+    def _mettre_a_jour_interface(self, cible_conquete=None):
+        surfaces = pop_moteur.calculer_surfaces(self.map.proprietaire, self.nb_bots + 1)
+        surface_joueur = int(surfaces[self.index_joueur])
+        classement = self._construire_classement(surfaces)
+        self.hud.mettre_a_jour(
+            self.populations[self.index_joueur],
+            self.soldats_en_mission,
+            surface_joueur,
+            self._surface_totale_terre,
+            cible_conquete,
+            classement=classement
+        )
+        self._mettre_a_jour_classement_overlay(classement)
 
     # ------------------------------------------------------------------
     # Phase 1 — Placement du joueur
@@ -206,6 +261,67 @@ class Jeu(tk.Frame):
         self.after(DELAI_TICK_MS, self._tick)
         self.after(INTERVALLE_POP_MS, self._tick_population)
 
+    def _construire_classement(self, surfaces):
+        """Construit le classement des pays selon leur part de territoire."""
+        noms = [bot["nom"] for bot in self.bots] + [NOM_JOUEUR]
+        pourcentages = (surfaces / self._surface_totale_terre * 100.0) if self._surface_totale_terre > 0 else np.zeros_like(surfaces, dtype=np.float64)
+        classement = [
+            (noms[i], float(pourcentages[i]), i == self.index_joueur)
+            for i in range(len(noms))
+        ]
+        classement.sort(key=lambda item: item[1], reverse=True)
+        return classement[:4]
+
+    def _actions_possibles(self, cy, cx):
+        """Retourne les actions possibles pour la case ciblée."""
+        if self.map.terrain_np[cy, cx] == 0:
+            return []
+
+        proprietaire = self.map.proprietaire[cy, cx]
+        if proprietaire == self.index_joueur:
+            return [
+                {"id": "inspecter", "texte": "Inspecter", "icone": "🔎", "coords": (cy, cx)},
+                {"id": "renforcer", "texte": "Renforcer", "icone": "🛡️", "coords": (cy, cx)},
+                {"id": "déplacer", "texte": "Déplacer", "icone": "⚔️", "coords": (cy, cx)},
+            ]
+        if proprietaire == -1:
+            return [
+                {"id": "conquérir", "texte": "Conquérir", "icone": "🏹", "coords": (cy, cx)},
+                {"id": "scanner", "texte": "Scanner", "icone": "📡", "coords": (cy, cx)},
+            ]
+        return [
+            {"id": "attaquer", "texte": "Attaquer", "icone": "⚔️", "coords": (cy, cx)},
+            {"id": "espionner", "texte": "Espionner", "icone": "🕵️", "coords": (cy, cx)},
+            {"id": "harceler", "texte": "Harceler", "icone": "🔥", "coords": (cy, cx)},
+        ]
+
+    def _action_choisie(self, action, index):
+        ident = action.get("id")
+        cy, cx = action.get("coords", (None, None))
+        if ident == "conquérir" and cy is not None and cx is not None:
+            self._on_clic_conquete(cy, cx)
+            return
+        if ident == "attaquer" and cy is not None and cx is not None:
+            self._envoyer_attentat(cy, cx)
+            return
+        self._afficher_feedback(f"Action : {action.get('texte', '...')}")
+
+    def _envoyer_attentat(self, cy, cx):
+        self._cible_conquete = (cy, cx)
+        self._afficher_feedback("Attaque lancée")
+
+    def _afficher_feedback(self, texte):
+        x = min(self.map.largeur_canvas - 80, max(80, int(self.map.pan_x + self.map.zoom * (self.map.largeur_canvas / 2))))
+        y = 60
+        message = self.map.canvas.create_text(
+            x, y,
+            text=texte,
+            fill="#f0e2b7",
+            font=("Courier", 12, "bold"),
+            anchor="n"
+        )
+        self.after(800, lambda: self.map.canvas.delete(message))
+
     def _on_clic_conquete(self, cy, cx):
         """Appelé lorsque le joueur clique sur la carte pendant la phase de jeu.
 
@@ -216,16 +332,7 @@ class Jeu(tk.Frame):
         soldats_envoyes = int(pop_actuelle * self.hud.ratio_envoye)
         self.soldats_en_mission += soldats_envoyes
         self._cible_conquete = (cy, cx)
-
-        surfaces = pop_moteur.calculer_surfaces(self.map.proprietaire, self.nb_bots + 1)
-        surface_joueur = int(surfaces[self.index_joueur])
-        self.hud.mettre_a_jour(
-            self.populations[self.index_joueur],
-            self.soldats_en_mission,
-            surface_joueur,
-            self._surface_totale_terre,
-            self._cible_conquete
-        )
+        self._mettre_a_jour_interface(self._cible_conquete)
 
     def _tick(self):
         """Un tour de jeu : bots s'expansent auto, joueur s'expanse vers sa cible s'il a des soldats."""
@@ -248,14 +355,5 @@ class Jeu(tk.Frame):
         """Calcule la croissance de population et met à jour le HUD (toutes les secondes)."""
         surfaces = pop_moteur.calculer_surfaces(self.map.proprietaire, self.nb_bots + 1)
         pop_moteur.faire_croitre(self.populations, surfaces)
-
-        # Mise à jour du HUD avec les données du joueur
-        surface_joueur = int(surfaces[self.index_joueur])
-        self.hud.mettre_a_jour(
-            self.populations[self.index_joueur],
-            self.soldats_en_mission,
-            surface_joueur,
-            self._surface_totale_terre,
-            self._cible_conquete
-        )
+        self._mettre_a_jour_interface(self._cible_conquete)
         self.after(INTERVALLE_POP_MS, self._tick_population)

@@ -1,6 +1,7 @@
 import tkinter as tk
 from PIL import Image
 import numpy as np
+from ui.action_wheel import ActionWheel
 from ui.map_terrain import generer_fbm, charger_carte_reelle
 
 
@@ -101,11 +102,23 @@ class Map:
         self.canvas.bind("<ButtonPress-1>", self._on_debut_drag)
         self.canvas.bind("<B1-Motion>", self._on_drag)
         self.canvas.bind("<ButtonRelease-1>", self._on_fin_drag)
+        self.canvas.bind("<ButtonPress-3>", self._on_button3_press)
+        self.canvas.bind("<ButtonRelease-3>", self._on_button3_release)
+        self.canvas.bind("<B3-Motion>", self._on_button3_motion)
+        self.canvas.bind("<ButtonPress-2>", self._on_button3_press)
+        self.canvas.bind("<ButtonRelease-2>", self._on_button3_release)
+        self.canvas.bind("<B2-Motion>", self._on_button3_motion)
         self.canvas.bind("<Motion>", self._on_mouvement_souris)
         self.canvas.bind("<Leave>", self._on_sortie_souris)
 
         # Rappel optionnel déclenché lors d'un clic simple (sans drag) en mode jeu
         self._rappel_conquete = None
+        # Rappel pour les interactions contextuelles (roue d'action)
+        self._rappel_interaction = None
+        self._rappel_interaction_execute = None
+        self._action_wheel = None
+        self._long_press_after = None
+        self._long_press_start = None
         # Vrai si la souris a bougé depuis le ButtonPress (= drag, pas un clic simple)
         self._drag_actif = False
 
@@ -378,13 +391,24 @@ class Map:
 
     def _on_debut_drag(self, evenement):
         """Mémorise la position de départ du glisser-déposer."""
+        if self._action_wheel is not None:
+            return
         self.debut_drag_x = evenement.x
         self.debut_drag_y = evenement.y
         self._drag_actif = False
+        if evenement.num == 1 and self._rappel_interaction is not None and self._rappel_conquete is None:
+            self._long_press_start = (evenement.x, evenement.y)
+            self._long_press_after = self.canvas.after(500, self._on_long_press)
 
     def _on_drag(self, evenement):
         """Déplace la vue en fonction du mouvement de la souris."""
+        if self._action_wheel is not None:
+            return
         self._drag_actif = True
+        if self._long_press_after is not None:
+            self.canvas.after_cancel(self._long_press_after)
+            self._long_press_after = None
+
         # On convertit le déplacement en pixels canvas en déplacement dans l'image source
         self.pan_x -= (evenement.x - self.debut_drag_x) / self.zoom
         self.pan_y -= (evenement.y - self.debut_drag_y) / self.zoom
@@ -395,6 +419,11 @@ class Map:
 
     def _on_fin_drag(self, evenement):
         """Différencie un clic simple d'un drag. Si c'est un clic, déclenche la conquête."""
+        if self._action_wheel is not None:
+            return
+        if self._long_press_after is not None:
+            self.canvas.after_cancel(self._long_press_after)
+            self._long_press_after = None
         if self._drag_actif or self._rappel_conquete is None:
             return  # c'était un drag ou pas de mode conquête actif
         # Conversion pixels canvas → cases terrain
@@ -410,3 +439,75 @@ class Map:
     def activer_mode_conquete(self, rappel_conquete):
         """Active le mode conquête : chaque clic simple (sans drag) appelle rappel_conquete(cy, cx)."""
         self._rappel_conquete = rappel_conquete
+
+    def activer_mode_interaction(self, rappel_actions, rappel_execute=None):
+        """Active la roue d'action sur clic droit et long-press sur un élément interactif."""
+        self._rappel_interaction = rappel_actions
+        self._rappel_interaction_execute = rappel_execute
+
+    def _on_button3_press(self, evenement):
+        """Ouvre la roue d'action sur clic droit et ferme la roue existante."""
+        if self._action_wheel is not None:
+            self._action_wheel.close()
+            self._action_wheel = None
+            return "break"
+        self._open_action_wheel(evenement.x, evenement.y)
+        return "break"
+
+    def _on_button3_release(self, evenement):
+        """Ignore le relâchement si la roue est ouverte."""
+        if self._action_wheel is not None:
+            return "break"
+
+    def _on_button3_motion(self, evenement):
+        """Permet au survol d'actualiser la sélection pendant le maintien du clic droit."""
+        if self._action_wheel is not None:
+            self._action_wheel._on_motion(evenement)
+
+    def _on_long_press(self):
+        """Déclenche la roue d'action après un maintien long."""
+        self._long_press_after = None
+        if self._drag_actif or self._action_wheel is not None:
+            return
+        if self._rappel_interaction is None:
+            return
+        x, y = self._long_press_start
+        self._open_action_wheel(x, y)
+
+    def _open_action_wheel(self, x, y):
+        if self._rappel_interaction is None:
+            return
+        interactions = self._rappel_interaction(self._terrain_coords(x, y))
+        if not interactions:
+            self._show_message("aucune action possible", x, y)
+            return
+        self._action_wheel = ActionWheel(self.canvas, x, y, interactions, self._on_action_selected, self._on_wheel_closed)
+
+    def _on_action_selected(self, action, index):
+        callback = action.get("callback")
+        if callback is not None:
+            callback(action, index)
+            return
+        if self._rappel_interaction_execute is not None:
+            callback = self._rappel_interaction_execute
+            callback(action, index)
+
+    def _on_wheel_closed(self):
+        self._action_wheel = None
+
+    def _terrain_coords(self, x, y):
+        cx = int(self.pan_x + x / self.zoom)
+        cy = int(self.pan_y + y / self.zoom)
+        cy = max(0, min(self.hauteur - 1, cy))
+        cx = max(0, min(self.largeur - 1, cx))
+        return cy, cx
+
+    def _show_message(self, texte, x, y):
+        msg = self.canvas.create_text(
+            x, y - 40,
+            text=texte,
+            fill="#f0e2b7",
+            font=("Courier", 10, "bold"),
+            anchor="s"
+        )
+        self.canvas.after(700, lambda: self.canvas.delete(msg))

@@ -17,6 +17,7 @@ COULEUR_MISSION     = "#e05050"   # rouge : soldats en mission
 COULEUR_BARRE_FOND  = "#1e2a3a"
 COULEUR_SLIDER_FOND = "#2a3a4a"
 COULEUR_SLIDER_BTN  = "#a08855"
+MAX_CLASSEMENT = 4
 
 
 def _fmt(n):
@@ -82,29 +83,20 @@ class Hud(tk.Canvas):
         # Fond + contour
         self.create_rectangle(0, 0, w, h, fill=FOND_HUD, outline=BORD_HUD, width=1)
 
-        # ---- Zone 1 : Carré de couleur + nom ----
-        self.create_rectangle(12, mid - 11, 30, mid + 11,
-                               fill=self._couleur_hex(), outline=BORD_HUD, width=1)
-        self.create_text(36, mid, text=self.nom_joueur,
-                         fill=TEXTE_VALEUR, font=("Courier", 11, "bold"), anchor="w")
-
-        x_sep1 = 230
-        self._sep(x_sep1)
-
-        # ---- Zone 2 : Population ----
-        x2 = x_sep1 + 14
+        # ---- Zone 1 : Population ----
+        x2 = 16
         self.create_text(x2, 12, text="POPULATION",
                          fill=TEXTE_LABEL, font=("Courier", 8), anchor="w")
-        self._lbl_pop = self.create_text(x2, mid + 4, text="0",
+        self._lbl_pop = self.create_text(x2, 30, text="0",
                                           fill=TEXTE_VALEUR, font=("Courier", 16, "bold"), anchor="w")
-        self._lbl_croissance = self.create_text(x2, mid + 28,
+        self._lbl_croissance = self.create_text(x2, 48,
                                                 text="+0/s", fill=COULEUR_INFO,
                                                 font=("Courier", 8), anchor="w")
 
-        x_sep2 = x2 + 160
+        x_sep2 = x2 + 140
         self._sep(x_sep2)
 
-        # ---- Zone 3 : Armée (réserve vs en mission) ----
+        # ---- Zone 2 : Armée (réserve vs en mission) ----
         x3 = x_sep2 + 16
         barre_w  = 240
         barre_h  = 10
@@ -232,7 +224,7 @@ class Hud(tk.Canvas):
     # Mise à jour des valeurs affichées
     # ------------------------------------------------------------------
 
-    def mettre_a_jour(self, population, soldats_en_mission, surface_joueur, surface_totale_terre, cible_conquete=None):
+    def mettre_a_jour(self, population, soldats_en_mission, surface_joueur, surface_totale_terre, cible_conquete=None, classement=None):
         """Rafraîchit tous les indicateurs du HUD.
 
         population           : float — population totale du joueur
@@ -240,6 +232,7 @@ class Hud(tk.Canvas):
         surface_joueur       : int   — cases possédées
         surface_totale_terre : int   — cases de terre totales sur la carte
         cible_conquete       : tuple ou None — coordonnées terrain visées
+        classement           : list de tuples (nom, pct, est_joueur)
         """
         pop = int(population)
         self._population_actuelle = pop
