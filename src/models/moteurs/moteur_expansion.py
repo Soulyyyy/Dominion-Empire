@@ -151,9 +151,12 @@ class MoteurExpansion:
 
         scores = self._calculer_scores(candidats, territoire_du_pays, cible_ligne, cible_colonne)
 
-        # Absorption instantanée : si le territoire voisin est minuscule, on le dévore d'un coup
-        if len(candidats) > 0:
-            absorption_reussie = self._tenter_absorption(candidats, index_ennemi, populations, on_conquete)
+        # Pour l'absorption on utilise un front plus large : toutes les cases adjacentes,
+        # quel que soit leur propriétaire. Cela permet d'absorber les petits artefacts
+        # de pays tiers (ni neutre ni l'ennemi ciblé) qui se retrouvent enclavés.
+        candidats_absorption = self._calculer_front(territoire_du_pays, index_ennemi, inclure_tous_ennemis=True)
+        if len(candidats_absorption) > 0:
+            absorption_reussie = self._tenter_absorption(candidats_absorption, index_ennemi, populations, on_conquete)
             if absorption_reussie:
                 return
 
@@ -166,18 +169,20 @@ class MoteurExpansion:
             index_ennemi, populations, difficultes, on_conquete
         )
 
-    def _calculer_front(self, territoire_du_pays, index_ennemi):
+    def _calculer_front(self, territoire_du_pays, index_ennemi, inclure_tous_ennemis=False):
         """Trouve toutes les cases que ce pays pourrait conquérir ce tick.
 
         Une case est "sur le front" si :
         - Elle est adjacente (haut/bas/gauche/droite) à une case qui nous appartient.
         - Elle ne nous appartient pas.
         - Elle est de la terre (terrain > 0, pas de l'océan).
-        - Elle est neutre OU ennemie (si un ennemi est ciblé).
+        - Elle est neutre OU ennemie (selon les paramètres).
 
         Args:
             territoire_du_pays: Masque numpy booléen, True = case appartient au pays.
             index_ennemi: Index de l'ennemi qu'on peut envahir (-1 = neutre seulement).
+            inclure_tous_ennemis: Si True, inclut les cases de n'importe quel pays adverse
+                (pas seulement l'ennemi ciblé). Utilisé pour l'absorption des artefacts.
 
         Returns:
             Tableau numpy (N, 2) où chaque ligne est [ligne, colonne] d'une case candidate.
@@ -201,7 +206,10 @@ class MoteurExpansion:
         cases_adjacentes &= ~territoire_du_pays
 
         # Filtre les cases selon leur propriétaire
-        if index_ennemi >= 0:
+        if inclure_tous_ennemis:
+            # Pour l'absorption : toutes les cases non-nous (neutre ou n'importe quel ennemi)
+            cases_valides = (self.tableau_proprietaires != self.index_pays)
+        elif index_ennemi >= 0:
             # En mode invasion : on cible le neutre ET les cases de l'ennemi spécifique
             cases_valides = (
                 (self.tableau_proprietaires == -1) | (self.tableau_proprietaires == index_ennemi)
@@ -340,15 +348,18 @@ class MoteurExpansion:
         return scores
 
     def _tenter_absorption(self, candidats, index_ennemi, populations, on_conquete):
-        """Tente d'absorber en une seule fois un territoire voisin de très petite taille.
+        """Tente d'absorber en une seule fois un territoire voisin de petite taille.
 
-        Si le territoire adjacent (neutre ou ennemi) contient 12 cases ou moins,
+        Si une composante connexe adjacente contient TAILLE_MAX_ABSORPTION cases ou moins,
         on les conquiert toutes immédiatement sans passer par le système de budget.
         Cela évite que de minuscules îlots de territoire traînent longtemps.
 
-        Algorithme de flood-fill (remplissage par inondation) :
-        On part d'un point et on se propage case par case jusqu'à rencontrer une frontière.
-        C'est comme remplir une zone avec la "pipette" dans un logiciel de dessin.
+        On itère sur toutes les composantes connexes présentes dans les candidats,
+        pas seulement la première. Cela évite de rater une petite enclave si candidats[0]
+        appartient à une grande zone ouverte.
+
+        Une "composante connexe" est un groupe de cases adjacentes appartenant au même
+        propriétaire — le flood-fill est l'algorithme qui les découvre.
 
         Args:
             candidats: Tableau numpy (N, 2) des cases du front de conquête.
@@ -357,73 +368,77 @@ class MoteurExpansion:
             on_conquete: Callback appelé pour chaque case conquise.
 
         Returns:
-            True si une absorption a eu lieu, False si le territoire était trop grand.
+            True si une absorption a eu lieu, False sinon.
         """
         hauteur, largeur = self.tableau_terrain.shape
         TAILLE_MAX_ABSORPTION = 12
 
-        # On prend la première case candidate comme point de départ de l'exploration
-        ligne_depart = int(candidats[0, 0])
-        colonne_depart = int(candidats[0, 1])
-        proprietaire_du_territoire_explore = int(
-            self.tableau_proprietaires[ligne_depart, colonne_depart]
-        )
+        # Cases déjà explorées dans une composante précédente, pour ne pas les retester.
+        cellules_deja_explorees = set()
 
-        cases_du_territoire = []
-        cases_visitees = set()
-        pile_exploration = [(ligne_depart, colonne_depart)]
-        territoire_trop_grand = False
-
-        while pile_exploration and not territoire_trop_grand:
-            ligne_courante, colonne_courante = pile_exploration.pop()
-
-            if (ligne_courante, colonne_courante) in cases_visitees:
-                continue
-            if ligne_courante < 0 or ligne_courante >= hauteur:
-                continue
-            if colonne_courante < 0 or colonne_courante >= largeur:
+        for case_depart in map(tuple, candidats.tolist()):
+            if case_depart in cellules_deja_explorees:
                 continue
 
-            proprietaire_courant = int(
-                self.tableau_proprietaires[ligne_courante, colonne_courante]
+            ligne_depart, colonne_depart = case_depart
+            proprietaire_explore = int(
+                self.tableau_proprietaires[ligne_depart, colonne_depart]
             )
 
-            # On ne traverse que les cases appartenant au même propriétaire que la case de départ
-            if proprietaire_courant != proprietaire_du_territoire_explore:
+            cases_du_territoire = []
+            cases_visitees = set()
+            pile_exploration = [case_depart]
+            territoire_trop_grand = False
+
+            while pile_exploration and not territoire_trop_grand:
+                cellule = pile_exploration.pop()
+                ligne_courante, colonne_courante = cellule
+
+                if cellule in cases_visitees:
+                    continue
+                if not (0 <= ligne_courante < hauteur and 0 <= colonne_courante < largeur):
+                    continue
+
+                proprietaire_courant = int(
+                    self.tableau_proprietaires[ligne_courante, colonne_courante]
+                )
+
+                # On ne traverse que les cases du même propriétaire que la case de départ
+                if proprietaire_courant != proprietaire_explore:
+                    continue
+
+                # L'océan est une barrière : on ne traverse pas l'eau
+                if self.tableau_terrain[ligne_courante, colonne_courante] == 0:
+                    continue
+
+                cases_visitees.add(cellule)
+                cases_du_territoire.append(cellule)
+
+                if len(cases_du_territoire) > TAILLE_MAX_ABSORPTION:
+                    territoire_trop_grand = True
+                    break
+
+                for delta_ligne, delta_colonne in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+                    pile_exploration.append((ligne_courante + delta_ligne, colonne_courante + delta_colonne))
+
+            cellules_deja_explorees |= cases_visitees
+
+            if territoire_trop_grand or not cases_du_territoire:
                 continue
 
-            # L'océan est une barrière : on ne traverse pas l'eau
-            if self.tableau_terrain[ligne_courante, colonne_courante] == 0:
-                continue
+            # Composante assez petite : on l'absorbe entièrement
+            for ligne_case, colonne_case in cases_du_territoire:
+                self.tableau_proprietaires[ligne_case, colonne_case] = self.index_pays
+                if on_conquete is not None:
+                    on_conquete(ligne_case, colonne_case)
 
-            cases_visitees.add((ligne_courante, colonne_courante))
-            cases_du_territoire.append((ligne_courante, colonne_courante))
+            if index_ennemi >= 0 and populations is not None:
+                if not np.any(self.tableau_proprietaires == index_ennemi):
+                    populations[index_ennemi] = 0.0
 
-            if len(cases_du_territoire) > TAILLE_MAX_ABSORPTION:
-                territoire_trop_grand = True
-                break
+            return True
 
-            # On ajoute les 4 voisins cardinaux à la pile pour continuer l'exploration
-            directions_cardinales = [(-1, 0), (1, 0), (0, -1), (0, 1)]
-            for delta_ligne, delta_colonne in directions_cardinales:
-                pile_exploration.append((ligne_courante + delta_ligne, colonne_courante + delta_colonne))
-
-        if territoire_trop_grand:
-            return False
-
-        # Le territoire est assez petit : on l'absorbe entièrement
-        for ligne_case, colonne_case in cases_du_territoire:
-            self.tableau_proprietaires[ligne_case, colonne_case] = self.index_pays
-            if on_conquete is not None:
-                on_conquete(ligne_case, colonne_case)
-
-        # Si l'ennemi n'a plus aucune case après l'absorption, sa population tombe à zéro
-        if index_ennemi >= 0 and populations is not None:
-            ennemi_completement_elimine = not np.any(self.tableau_proprietaires == index_ennemi)
-            if ennemi_completement_elimine:
-                populations[index_ennemi] = 0.0
-
-        return True
+        return False
 
     def _conquete_progressive(self, candidats_tries, vitesse, index_ennemi,
                                populations, difficultes, on_conquete):

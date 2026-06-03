@@ -63,6 +63,8 @@ class GenerateurTerrain:
             # Coordonnées continues de chaque pixel dans la grille de bruit
             coordonnees_colonne = np.linspace(0, largeur_grille - 2, largeur, endpoint=False)
             coordonnees_ligne = np.linspace(0, hauteur_grille - 2, hauteur, endpoint=False)
+            # Duplication pour avoir des grilles 2D de coordonnées (hauteur × largeur) au lieu de 1D
+            # Grille colonne contient la coordonnée de colonne de bruit pour chaque pixel, idem pour ligne
             grille_colonnes, grille_lignes = np.meshgrid(coordonnees_colonne, coordonnees_ligne)
 
             # Indices des coins supérieur-gauche de la cellule contenant chaque pixel
