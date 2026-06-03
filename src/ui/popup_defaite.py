@@ -17,10 +17,11 @@ class PopupDefaite:
 
     def __init__(self, canvas, canvas_largeur, canvas_hauteur, on_retour_menu):
         """
-        canvas          : le tk.Canvas de la carte
-        canvas_largeur  : largeur du canvas en pixels
-        canvas_hauteur  : hauteur du canvas en pixels
-        on_retour_menu  : callable appelé quand le joueur clique sur « Menu »
+        Args:
+            canvas         : le tk.Canvas de la carte
+            canvas_largeur : largeur du canvas en pixels
+            canvas_hauteur : hauteur du canvas en pixels
+            on_retour_menu : callable appelé quand le joueur clique sur « Menu »
         """
         self._canvas = canvas
         self._on_retour = on_retour_menu
@@ -90,9 +91,11 @@ class PopupDefaite:
             canvas.tag_bind(item, "<Button-1>", self._clic_retour)
 
     def _clic_retour(self, event=None):
+        """Appelle le callback de retour au menu fourni lors de la construction."""
         self._on_retour()
 
     def detruire(self):
+        """Supprime tous les éléments canvas du popup."""
         for item in (self._overlay, self._boite, self._titre,
                      self._sous_titre, self._btn_rect, self._btn_texte):
             self._canvas.delete(item)

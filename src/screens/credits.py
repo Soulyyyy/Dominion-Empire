@@ -6,6 +6,9 @@ class Credits(tk.Frame):
     """L'écran des crédits. Pour l'instant il affiche juste l'arrière-plan animé."""
 
     def __init__(self, parent):
+        """Args:
+            parent : fenêtre parente (App)
+        """
         super().__init__(parent)
         W, H = parent.W, parent.H
         # Le canvas est la zone de dessin sur laquelle tout est affiché

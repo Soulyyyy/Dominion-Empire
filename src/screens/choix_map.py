@@ -20,6 +20,13 @@ class MenuChoixMap(tk.Frame):
     """L'écran de sélection du type de carte : imaginaire ou réelle."""
 
     def __init__(self, parent, cliquer_imaginaire, cliquer_reelle, cliquer_retour):
+        """
+        Args:
+            parent             : fenêtre parente (App)
+            cliquer_imaginaire : callback appelé avec (event, nb_bots) pour la carte imaginaire
+            cliquer_reelle     : callback appelé avec (event, nb_bots) pour la carte réelle
+            cliquer_retour     : callback appelé pour revenir au menu principal
+        """
         super().__init__(parent)
 
         self.W, self.H = parent.W, parent.H
@@ -39,6 +46,7 @@ class MenuChoixMap(tk.Frame):
         self.gestionnaire_boutons(cliquer_imaginaire, cliquer_reelle, cliquer_retour)
 
     def gestionnaire_selections(self):
+        """Crée les sélecteurs de bots, de nom et de couleur du joueur."""
         # Le sélecteur est créé en premier pour être référençable dans les lambdas des boutons
         self.selecteur_bots = SelecteurNombre(
             self.canvas,
@@ -105,6 +113,13 @@ class MenuChoixMap(tk.Frame):
         )
 
     def gestionnaire_boutons(self, cliquer_imaginaire, cliquer_reelle, cliquer_retour):
+        """Crée les boutons de choix de carte et le bouton Retour avec leurs animations.
+
+        Args:
+            cliquer_imaginaire : callback pour la carte imaginaire
+            cliquer_reelle     : callback pour la carte réelle
+            cliquer_retour     : callback pour revenir au menu
+        """
         self.btn_imaginaire = Bouton(
             self.canvas,
             self.W // 2 - 150,

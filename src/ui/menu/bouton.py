@@ -6,6 +6,19 @@ class Bouton:
 
     def __init__(self, canvas, position_x, position_y, texte, commande,
                  image=None, w=None, h=None, text_dx=0, text_dy=0, text_color=(255, 255, 255)):
+        """
+        Args:
+            canvas     : le canvas tkinter sur lequel dessiner le bouton
+            position_x : position X du coin haut-gauche du bouton
+            position_y : position Y du coin haut-gauche du bouton
+            texte      : texte affiché au centre du bouton
+            commande   : callback appelé lors d'un clic
+            image      : chemin vers le fichier image de fond (optionnel)
+            w, h       : dimensions souhaitées ; si un seul est donné, l'autre est calculé
+            text_dx    : décalage X du texte par rapport au centre
+            text_dy    : décalage Y du texte par rapport au centre
+            text_color : couleur du texte en tuple RGB ou chaîne hex (#RRGGBB)
+        """
         self.canvas = canvas
         # Position du coin haut-gauche du bouton sur le canvas
         # Ces attributs sont lus depuis l'extérieur (ex: pour positionner les cordes)

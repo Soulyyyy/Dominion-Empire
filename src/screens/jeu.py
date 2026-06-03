@@ -5,7 +5,7 @@ from ui.map import Map
 from ui.hud import Hud
 from ui.popup_defaite import PopupDefaite
 from models.pays import Bot, Joueur
-from models.chargeurs_csv.chargeur_bots import charger_bots
+from models.chargeurs_csv.chargeur_bots import ChargeurBots
 
 # Taille de la grille de jeu (lignes × colonnes)
 HAUTEUR_CARTE = 400
@@ -41,7 +41,7 @@ class Jeu(tk.Frame):
                               canvas_hauteur=master.H - 62)
 
         # --- Création des bots à partir des templates CSV ---
-        templates = charger_bots(nb_bots)
+        templates = ChargeurBots().charger(nb_bots)
         self.bots = [
             Bot(index=i, nom=t["nom"], couleur=t["couleur"], strategie=t["strategie"])
             for i, t in enumerate(templates)

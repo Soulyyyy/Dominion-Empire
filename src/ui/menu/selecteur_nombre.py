@@ -20,11 +20,12 @@ class SelecteurNombre:
 
     def __init__(self, canvas, cx, cy, min_val, max_val, valeur_initiale, delai_apparition_ms=600):
         """
-        canvas               : le canvas tkinter sur lequel dessiner
-        cx, cy               : centre du widget (en pixels)
-        min_val, max_val     : bornes inclusives de la sélection
-        valeur_initiale      : valeur affichée au départ
-        delai_apparition_ms  : délai avant apparition (pour la cascade d'animations)
+        Args:
+            canvas              : le canvas tkinter sur lequel dessiner
+            cx, cy              : centre du widget (en pixels)
+            min_val, max_val    : bornes inclusives de la sélection
+            valeur_initiale     : valeur affichée au départ
+            delai_apparition_ms : délai avant apparition (pour la cascade d'animations)
         """
         self.canvas  = canvas
         self.min_val = min_val

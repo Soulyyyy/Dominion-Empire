@@ -1,7 +1,7 @@
 import tkinter as tk
 from PIL import Image, ImageTk
 import numpy as np
-from ui.map_terrain import generer_fbm, charger_carte_reelle
+from ui.map_terrain import GenerateurTerrain
 from models.chargeurs_csv.chargeur_terrains import COULEURS
 
 
@@ -25,14 +25,15 @@ class Map:
         # Stocke l'image RGB finale à afficher (None si on utilise les couleurs de terrain par défaut)
         self.image_rgb_affichage = None
 
+        generateur = GenerateurTerrain()
         if use_real_map and map_image_path:
             # Charge et analyse une vraie photo de carte du monde
-            self.terrain, self.image_rgb_affichage = charger_carte_reelle(
+            self.terrain, self.image_rgb_affichage = generateur.charger_carte_reelle(
                 map_image_path, hauteur, largeur
             )
         else:
             # Génère un terrain procédural avec un algorithme de bruit fractal (FBM)
-            self.terrain = generer_fbm(hauteur, largeur)
+            self.terrain = generateur.generer_fbm(hauteur, largeur)
 
         # Version numpy du terrain, mise en cache pour éviter de la recalculer à chaque tick
         self.terrain_np = np.array(self.terrain, dtype=np.int8)

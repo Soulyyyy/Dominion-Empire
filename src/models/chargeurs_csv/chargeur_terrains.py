@@ -1,52 +1,108 @@
-"""
-Chargeur du catalogue de terrains depuis data/terrains.csv.
+"""chargeur_terrains.py — Chargement du catalogue de terrains depuis le fichier CSV.
 
-Chaque ligne du CSV décrit un type de terrain :
-  id           — valeur entière stockée dans terrain_np
-  nom          — nom lisible
-  couleur_r/g/b — couleur RGB d'affichage
-  est_terre    — 1 si traversable, 0 sinon (eau)
-  difficulte   — coût relatif de conquête (1.0 = normal, >1 = plus dur)
+Ce module prépare les informations des terrains sous deux formes :
+- Une liste de dictionnaires lisible en Python (TERRAINS).
+- Des tableaux NumPy rapides pour les calculs du jeu (COULEURS, DIFFICULTES, EST_TERRE).
 
-Tableaux numpy exposés (indexés par id de terrain) :
-  COULEURS     — np.ndarray (N, 3) uint8  — couleurs RGB
-  DIFFICULTES  — np.ndarray (N,)   float32 — facteurs de difficulté
-  EST_TERRE    — np.ndarray (N,)   bool
+Les tableaux NumPy sont indexés par l'identifiant du terrain.
+Exemple : COULEURS[2] donne la couleur RGB du terrain d'identifiant 2.
+
+Ces constantes sont calculées une seule fois au démarrage du programme,
+puis réutilisées partout dans le jeu.
 """
 
 import csv
 import os
+
 import numpy as np
 
-_CHEMIN_CSV = os.path.join(os.path.dirname(__file__), "../..", "data", "terrains.csv")
+
+CHEMIN_CSV_TERRAINS = os.path.join(
+    os.path.dirname(__file__),
+    "../..",
+    "data",
+    "terrains.csv"
+)
 
 
-def _charger():
-    terrains = []
-    with open(_CHEMIN_CSV, newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            terrains.append({
-                "id":         int(row["id"]),
-                "nom":        row["nom"],
-                "couleur":    (int(row["couleur_r"]), int(row["couleur_g"]), int(row["couleur_b"])),
-                "est_terre":  bool(int(row["est_terre"])),
-                "difficulte": float(row["difficulte"]),
-            })
-    # Trier par id pour que l'indexation numpy soit directe
-    terrains.sort(key=lambda t: t["id"])
-    n = len(terrains)
+class ChargeurTerrains:
+    """Charge et prépare les données de terrain depuis le fichier CSV.
 
-    couleurs    = np.zeros((n, 3), dtype=np.uint8)
-    difficultes = np.zeros(n, dtype=np.float32)
-    est_terre   = np.zeros(n, dtype=bool)
+    Produit à la fois une liste de dictionnaires (pour la lecture) et des
+    tableaux NumPy (pour les calculs vectorisés rapides du jeu).
+    """
 
-    for t in terrains:
-        i = t["id"]
-        couleurs[i]    = t["couleur"]
-        difficultes[i] = t["difficulte"]
-        est_terre[i]   = t["est_terre"]
+    def charger(self):
+        """Charge tous les terrains et prépare les tableaux NumPy.
 
-    return terrains, couleurs, difficultes, est_terre
+        Returns:
+            Tuple (terrains, couleurs, difficultes, est_terre) :
+            - terrains : liste de dictionnaires, un par type de terrain.
+            - couleurs : tableau numpy (N, 3) uint8, couleur RGB de chaque terrain.
+            - difficultes : tableau numpy (N,) float32, coût de conquête de chaque terrain.
+            - est_terre : tableau numpy (N,) bool, True si le terrain est traversable.
+        """
+        terrains = self._lire_depuis_csv()
+
+        # On trie par identifiant pour que l'indice du tableau corresponde à l'identifiant.
+        # Exemple : le terrain d'id 3 sera placé à l'indice 3.
+        terrains.sort(key=lambda terrain: terrain["id"])
+
+        nombre_de_terrains = len(terrains)
+        tableau_couleurs = np.zeros((nombre_de_terrains, 3), dtype=np.uint8)
+        tableau_difficultes = np.zeros(nombre_de_terrains, dtype=np.float32)
+        tableau_est_terre = np.zeros(nombre_de_terrains, dtype=bool)
+
+        for terrain in terrains:
+            identifiant = terrain["id"]
+            tableau_couleurs[identifiant] = terrain["couleur"]
+            tableau_difficultes[identifiant] = terrain["difficulte"]
+            tableau_est_terre[identifiant] = terrain["est_terre"]
+
+        return terrains, tableau_couleurs, tableau_difficultes, tableau_est_terre
+
+    def _lire_depuis_csv(self):
+        """Lit le fichier CSV et retourne la liste brute des terrains.
+
+        Returns:
+            Liste de dictionnaires, un par ligne du CSV.
+        """
+        terrains = []
+
+        with open(CHEMIN_CSV_TERRAINS, newline="", encoding="utf-8") as fichier_csv:
+            lecteur_csv = csv.DictReader(fichier_csv)
+            for ligne in lecteur_csv:
+                terrain = self._convertir_ligne(ligne)
+                terrains.append(terrain)
+
+        return terrains
+
+    def _convertir_ligne(self, ligne_csv):
+        """Convertit une ligne CSV (tout en texte) en dictionnaire typé.
+
+        Les valeurs numériques du CSV arrivent sous forme de chaînes de caractères.
+        Cette méthode les convertit vers les types Python attendus.
+
+        Args:
+            ligne_csv: Dictionnaire {nom_colonne: valeur_texte} d'une ligne du CSV.
+
+        Returns:
+            Dictionnaire avec les valeurs converties vers leurs types corrects.
+        """
+        couleur = (
+            int(ligne_csv["couleur_r"]),
+            int(ligne_csv["couleur_g"]),
+            int(ligne_csv["couleur_b"]),
+        )
+        return {
+            "id": int(ligne_csv["id"]),
+            "nom": ligne_csv["nom"],
+            "couleur": couleur,
+            "est_terre": bool(int(ligne_csv["est_terre"])),
+            "difficulte": float(ligne_csv["difficulte"]),
+        }
 
 
-TERRAINS, COULEURS, DIFFICULTES, EST_TERRE = _charger()
+# Chargement unique au démarrage du programme.
+# Ces constantes sont importées directement par d'autres modules (map.py, map_terrain.py).
+TERRAINS, COULEURS, DIFFICULTES, EST_TERRE = ChargeurTerrains().charger()

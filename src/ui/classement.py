@@ -15,23 +15,6 @@ ENTETE_H       = 28
 MARGE          = 10
 
 
-def _fmt_or(n):
-    n = int(n)
-    if n >= 1_000_000:
-        return f"{n / 1_000_000:.2f}M"
-    if n >= 1_000:
-        return f"{n // 1_000}K"
-    return str(n)
-
-
-def _fmt_pop(n):
-    n = int(n)
-    if n >= 1_000_000:
-        return f"{n / 1_000_000:.1f}M"
-    if n >= 1_000:
-        return f"{n // 1_000}K"
-    return str(n)
-
 
 class Classement(tk.Canvas):
     """Panneau de classement affiché en haut à gauche de la carte.
@@ -83,13 +66,14 @@ class Classement(tk.Canvas):
                       surface_totale, index_joueur):
         """Met à jour le tableau de classement.
 
-        noms             : list[str]
-        couleurs         : list[(R,G,B)]
-        surfaces         : np.ndarray int64
-        ors              : np.ndarray float64
-        populations      : np.ndarray float64
-        surface_totale   : int
-        index_joueur     : int — index du joueur humain (mis en surbrillance)
+        Args:
+            noms: Liste des noms de pays (list[str]).
+            couleurs: Liste des couleurs RGB de chaque pays (list[tuple]).
+            surfaces: Tableau numpy du nombre de cases possédées par chaque pays.
+            ors: Tableau numpy des ressources or de chaque pays.
+            populations: Tableau numpy des troupes de chaque pays.
+            surface_totale: Nombre total de cases de terre (int).
+            index_joueur: Index du joueur humain dans la liste (mis en surbrillance).
         """
         nb = len(noms)
         # Tri par surface décroissante
@@ -102,10 +86,48 @@ class Classement(tk.Canvas):
             self.itemconfig(ids["rang"], text=str(rang + 1))
             self.itemconfig(ids["nom"],  text=noms[idx][:14], fill=couleur_nom)
             self.itemconfig(ids["pct"],  text=f"{pct:.1f}%")
-            self.itemconfig(ids["or"],   text=_fmt_or(ors[idx]))
-            self.itemconfig(ids["pop"],  text=_fmt_pop(populations[idx]))
+            self.itemconfig(ids["or"],   text=self._formater_or(ors[idx]))
+            self.itemconfig(ids["pop"],  text=self._formater_population(populations[idx]))
 
         # Vider les lignes non utilisées
         for ids in self._lignes[len(top):]:
             for item in ids.values():
                 self.itemconfig(item, text="")
+
+    @staticmethod
+    def _formater_or(nombre):
+        """Formate un montant d'or pour l'affichage compact.
+
+        Exemples : 1500 → '1K', 2500000 → '2.50M'.
+
+        Args:
+            nombre: Valeur numérique à formater.
+
+        Returns:
+            Chaîne de caractères formatée.
+        """
+        nombre = int(nombre)
+        if nombre >= 1_000_000:
+            return f"{nombre / 1_000_000:.2f}M"
+        if nombre >= 1_000:
+            return f"{nombre // 1_000}K"
+        return str(nombre)
+
+    @staticmethod
+    def _formater_population(nombre):
+        """Formate un nombre de troupes pour l'affichage compact.
+
+        Exemples : 1500 → '1K', 2500000 → '2.5M'.
+
+        Args:
+            nombre: Valeur numérique à formater.
+
+        Returns:
+            Chaîne de caractères formatée.
+        """
+        nombre = int(nombre)
+        if nombre >= 1_000_000:
+            return f"{nombre / 1_000_000:.1f}M"
+        if nombre >= 1_000:
+            return f"{nombre // 1_000}K"
+        return str(nombre)

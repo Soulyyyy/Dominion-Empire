@@ -1,141 +1,176 @@
+"""map_terrain.py — Génération et chargement des cartes de terrain.
+
+Ce module fournit la classe GenerateurTerrain qui propose deux modes de création de carte :
+- Terrain procédural : généré aléatoirement avec un algorithme de bruit fractal (FBM).
+- Carte réelle : chargée depuis une image de carte du monde.
+
+Dans les deux cas, le résultat est une grille 2D de types de terrain :
+0=océan, 1=plaine, 2=forêt, 3=désert, 4=montagne, 5=neige.
+"""
+
 from random import randint
 import numpy as np
 from PIL import Image
 from models.chargeurs_csv.chargeur_terrains import COULEURS as COULEURS_TERRAINS
 
 
-def generer_fbm(hauteur, largeur):
-    """Génère un terrain procédural avec un algorithme de bruit fractal (FBM = Fractional Brownian Motion).
+class GenerateurTerrain:
+    """Crée les données de terrain pour la carte de jeu.
 
-    Le principe : on superpose plusieurs couches de bruit (octaves) de fréquences croissantes
-    et d'amplitudes décroissantes, comme les détails d'un relief réel.
-    Retourne terrain où terrain est une liste 2D de valeurs 0 (océan) ou 1 (terre).
+    Deux méthodes disponibles :
+    - generer_fbm : terrain procédural (aléatoire, différent à chaque partie).
+    - charger_carte_reelle : terrain basé sur une vraie photo de carte du monde.
     """
-    # Graine aléatoire différente à chaque appel pour avoir une carte unique
-    seed = randint(0, 2**31 - 1)
-    rng = np.random.default_rng(seed)
-    echelle_bruit = 4.0  # plus c'est grand, plus les continents sont gros
-    niveau_mer = 0  # valeur de hauteur en dessous de laquelle c'est de l'eau
-    octaves = 10  # nombre de couches de détail superposées
-    persistance = 0.5  # facteur par lequel l'amplitude diminue à chaque octave
 
-    # La carte de hauteur accumule la contribution de chaque octave
-    carte_hauteur = np.zeros((hauteur, largeur), dtype=np.float64)
-    amplitude = 1.0
-    amplitude_totale = 0.0
+    def generer_fbm(self, hauteur, largeur):
+        """Génère un terrain procédural avec un algorithme FBM (Fractional Brownian Motion).
 
-    for octave in range(octaves):
-        frequence = 2.0**octave
-        # Taille de la grille de bruit pour cette octave (plus la fréquence est haute, plus la grille est grande)
-        largeur_grille = int(echelle_bruit * frequence) + 3
-        hauteur_grille = int(echelle_bruit * frequence * hauteur / largeur) + 3
-        # Valeurs aléatoires entre -1 et 1 aux coins de la grille
-        grille_bruit = rng.uniform(-1.0, 1.0, (hauteur_grille, largeur_grille))
+        FBM = superposition de plusieurs couches de bruit (octaves) à des fréquences croissantes
+        et des amplitudes décroissantes. C'est la même technique utilisée dans des jeux comme
+        Minecraft pour générer les reliefs de manière organique.
 
-        # On crée des coordonnées continues dans la grille pour chaque pixel de l'image
-        coordonnees_x = np.linspace(0, largeur_grille - 2, largeur, endpoint=False)
-        coordonnees_y = np.linspace(0, hauteur_grille - 2, hauteur, endpoint=False)
-        xx, yy = np.meshgrid(coordonnees_x, coordonnees_y)
+        Retourne une grille 2D où chaque valeur représente un type de terrain :
+        0=océan, 1=plaine, 2=forêt, 3=désert, 4=montagne, 5=neige.
 
-        # Indices des coins gauche/haut de la cellule contenant chaque pixel
-        indices_x = xx.astype(np.int32)
-        indices_y = yy.astype(np.int32)
-        # Fraction restante à l'intérieur de la cellule (entre 0 et 1)
-        fraction_x = xx - indices_x
-        fraction_y = yy - indices_y
-        # Lissage de type smoothstep : 3t² - 2t³, donne une interpolation sans à-coups
-        lissage_x = fraction_x * fraction_x * (3 - 2 * fraction_x)
-        lissage_y = fraction_y * fraction_y * (3 - 2 * fraction_y)
+        Args:
+            hauteur: Nombre de lignes de la grille.
+            largeur: Nombre de colonnes de la grille.
 
-        # Indices des coins droite/bas (clipés pour ne pas déborder)
-        indices_x_suivant = np.minimum(indices_x + 1, largeur_grille - 1)
-        indices_y_suivant = np.minimum(indices_y + 1, hauteur_grille - 1)
+        Returns:
+            Liste Python 2D (hauteur × largeur) d'entiers représentant les types de terrain.
+        """
+        # Graine aléatoire différente à chaque appel pour avoir une carte unique
+        seed = randint(0, 2**31 - 1)
+        rng = np.random.default_rng(seed)
+        echelle_bruit = 4.0   # plus c'est grand, plus les continents sont gros
+        niveau_mer = 0         # valeur de hauteur en dessous de laquelle c'est de l'eau
+        nombre_octaves = 10    # nombre de couches de détail superposées
+        persistance = 0.5      # facteur par lequel l'amplitude diminue à chaque octave
 
-        # Interpolation bilinéaire entre les 4 coins de la cellule
-        coin_haut_gauche = grille_bruit[indices_y, indices_x]
-        coin_haut_droite = grille_bruit[indices_y, indices_x_suivant]
-        coin_bas_gauche = grille_bruit[indices_y_suivant, indices_x]
-        coin_bas_droite = grille_bruit[indices_y_suivant, indices_x_suivant]
+        # La carte de hauteur accumule la contribution de chaque octave
+        carte_hauteur = np.zeros((hauteur, largeur), dtype=np.float64)
+        amplitude_courante = 1.0
+        amplitude_totale = 0.0
 
-        haut = coin_haut_gauche * (1 - lissage_x) + coin_haut_droite * lissage_x
-        bas = coin_bas_gauche * (1 - lissage_x) + coin_bas_droite * lissage_x
+        for numero_octave in range(nombre_octaves):
+            frequence = 2.0 ** numero_octave
+            # Plus la fréquence est haute, plus la grille de bruit est grande (plus de détails)
+            largeur_grille = int(echelle_bruit * frequence) + 3
+            hauteur_grille = int(echelle_bruit * frequence * hauteur / largeur) + 3
+            # Valeurs aléatoires entre -1 et 1 aux "coins" de la grille
+            grille_bruit = rng.uniform(-1.0, 1.0, (hauteur_grille, largeur_grille))
 
-        couche = haut * (1 - lissage_y) + bas * lissage_y
+            # Coordonnées continues de chaque pixel dans la grille de bruit
+            coordonnees_colonne = np.linspace(0, largeur_grille - 2, largeur, endpoint=False)
+            coordonnees_ligne = np.linspace(0, hauteur_grille - 2, hauteur, endpoint=False)
+            grille_colonnes, grille_lignes = np.meshgrid(coordonnees_colonne, coordonnees_ligne)
 
-        carte_hauteur += couche * amplitude
-        amplitude_totale += amplitude
-        amplitude *= persistance
+            # Indices des coins supérieur-gauche de la cellule contenant chaque pixel
+            indices_colonne = grille_colonnes.astype(np.int32)
+            indices_ligne = grille_lignes.astype(np.int32)
 
-    # On normalise pour que les valeurs soient indépendantes du nombre d'octaves
-    carte_hauteur /= amplitude_totale
+            # Fraction restante à l'intérieur de la cellule (entre 0 et 1)
+            fraction_colonne = grille_colonnes - indices_colonne
+            fraction_ligne = grille_lignes - indices_ligne
 
-    # On réduit la hauteur près des bords pour créer des océans tout autour (effet "continent centré")
-    bord_x = np.abs(np.linspace(-1, 1, largeur))
-    bord_y = np.abs(np.linspace(-1, 1, hauteur))
-    grille_bord_x, grille_bord_y = np.meshgrid(bord_x, bord_y)
-    carte_hauteur -= np.maximum(grille_bord_x, grille_bord_y) ** 2 * 0.25
+            # Lissage de type smoothstep : 3t² - 2t³
+            # Donne une interpolation sans à-coups (les valeurs s'enchaînent doucement)
+            lissage_colonne = fraction_colonne * fraction_colonne * (3 - 2 * fraction_colonne)
+            lissage_ligne = fraction_ligne * fraction_ligne * (3 - 2 * fraction_ligne)
 
-    # On convertit la carte de hauteur en carte de terrain selon l'altitude :
-    # 0=océan, 1=plaine, 2=forêt, 3=désert, 4=montagne, 5=neige
-    terrain = np.zeros((hauteur, largeur), dtype=np.int8)
-    terrain[carte_hauteur > niveau_mer] = 1  # plaine (basse altitude)
-    terrain[carte_hauteur > 0.15] = 2  # forêt
-    terrain[carte_hauteur > 0.30] = 3  # désert / hauts plateaux
-    terrain[carte_hauteur > 0.45] = 4  # montagne
-    terrain[carte_hauteur > 0.60] = 5  # neige (sommets)
-    return terrain.tolist()
+            # Indices des coins inférieur-droite (clampés pour ne pas dépasser la grille)
+            indices_colonne_suivante = np.minimum(indices_colonne + 1, largeur_grille - 1)
+            indices_ligne_suivante = np.minimum(indices_ligne + 1, hauteur_grille - 1)
 
+            # Interpolation bilinéaire entre les 4 coins de la cellule
+            coin_haut_gauche = grille_bruit[indices_ligne, indices_colonne]
+            coin_haut_droite = grille_bruit[indices_ligne, indices_colonne_suivante]
+            coin_bas_gauche = grille_bruit[indices_ligne_suivante, indices_colonne]
+            coin_bas_droite = grille_bruit[indices_ligne_suivante, indices_colonne_suivante]
 
-def charger_carte_reelle(chemin_image, hauteur, largeur):
-    """Charge une image de carte du monde et détecte les types de terrain par analyse des couleurs.
+            valeurs_haut = coin_haut_gauche * (1 - lissage_colonne) + coin_haut_droite * lissage_colonne
+            valeurs_bas = coin_bas_gauche * (1 - lissage_colonne) + coin_bas_droite * lissage_colonne
+            couche_octave = valeurs_haut * (1 - lissage_ligne) + valeurs_bas * lissage_ligne
 
-    Retourne (terrain, image_rgb_affichage) où :
-    - terrain est une liste 2D avec des indices (0=océan, 1=plaine, 2=forêt, 3=désert, 4=montagne, 5=neige)
-    - image_rgb_affichage est un tableau numpy RGB fusionnant la photo originale et les couleurs de terrain
-    """
-    image = Image.open(chemin_image).convert("RGB")
+            carte_hauteur += couche_octave * amplitude_courante
+            amplitude_totale += amplitude_courante
+            amplitude_courante *= persistance
 
-    # On redimensionne l'image pour qu'elle couvre exactement hauteur x largeur sans bandes noires
-    largeur_source, hauteur_source = image.size
-    facteur_redimensionnement = max(largeur / largeur_source, hauteur / hauteur_source)
-    nouvelle_largeur = max(largeur, int(largeur_source * facteur_redimensionnement))
-    nouvelle_hauteur = max(hauteur, int(hauteur_source * facteur_redimensionnement))
-    image = image.resize((nouvelle_largeur, nouvelle_hauteur), 1)
-    # On recadre au centre pour garder la partie la plus intéressante
-    decalage_gauche = (nouvelle_largeur - largeur) // 2
-    decalage_haut = (nouvelle_hauteur - hauteur) // 2
-    image = image.crop(
-        (
+        # Normalisation pour que les valeurs soient indépendantes du nombre d'octaves
+        carte_hauteur /= amplitude_totale
+
+        # Réduction de la hauteur près des bords : crée des océans tout autour ("effet île")
+        gradient_bord_colonne = np.abs(np.linspace(-1, 1, largeur))
+        gradient_bord_ligne = np.abs(np.linspace(-1, 1, hauteur))
+        grille_gradient_colonne, grille_gradient_ligne = np.meshgrid(gradient_bord_colonne, gradient_bord_ligne)
+        # np.maximum : prend le gradient le plus fort (bord horizontal ou vertical)
+        carte_hauteur -= np.maximum(grille_gradient_colonne, grille_gradient_ligne) ** 2 * 0.25
+
+        # Conversion de la carte de hauteur en types de terrain par seuils d'altitude
+        grille_terrain = np.zeros((hauteur, largeur), dtype=np.int8)
+        grille_terrain[carte_hauteur > niveau_mer] = 1   # plaine (altitude basse)
+        grille_terrain[carte_hauteur > 0.15] = 2          # forêt
+        grille_terrain[carte_hauteur > 0.30] = 3          # désert / hauts plateaux
+        grille_terrain[carte_hauteur > 0.45] = 4          # montagne
+        grille_terrain[carte_hauteur > 0.60] = 5          # neige (sommets)
+
+        return grille_terrain.tolist()
+
+    def charger_carte_reelle(self, chemin_image, hauteur, largeur):
+        """Charge une photo de carte du monde et détecte les types de terrain par couleur.
+
+        Méthode : classification par "plus proche voisin" dans l'espace RGB.
+        Chaque pixel est assigné au terrain dont la couleur de référence est la plus proche.
+
+        Args:
+            chemin_image: Chemin vers le fichier image (JPG, PNG...).
+            hauteur: Nombre de lignes de la grille résultante.
+            largeur: Nombre de colonnes de la grille résultante.
+
+        Returns:
+            Tuple (grille_terrain, image_rgb_affichage) :
+            - grille_terrain : liste Python 2D des types de terrain.
+            - image_rgb_affichage : tableau numpy RGB fusionnant photo originale et couleurs de terrain.
+        """
+        image_source = Image.open(chemin_image).convert("RGB")
+
+        # Redimensionnement avec recadrage centré pour remplir exactement la grille sans bandes noires
+        largeur_source, hauteur_source = image_source.size
+        facteur = max(largeur / largeur_source, hauteur / hauteur_source)
+        nouvelle_largeur = max(largeur, int(largeur_source * facteur))
+        nouvelle_hauteur = max(hauteur, int(hauteur_source * facteur))
+        image_source = image_source.resize((nouvelle_largeur, nouvelle_hauteur), 1)
+
+        decalage_gauche = (nouvelle_largeur - largeur) // 2
+        decalage_haut = (nouvelle_hauteur - hauteur) // 2
+        image_source = image_source.crop((
             decalage_gauche,
             decalage_haut,
             decalage_gauche + largeur,
             decalage_haut + hauteur,
-        )
-    )
+        ))
 
-    tableau_pixels = np.array(image, dtype=np.uint8)
+        tableau_pixels = np.array(image_source, dtype=np.uint8)
 
-    # Couleurs de référence pour chaque type de terrain (issues de terrains.csv)
-    # id : 0=océan, 1=plaine, 2=forêt, 3=désert, 4=montagne, 5=neige
-    couleurs_ref = COULEURS_TERRAINS.astype(np.float32)
+        # Couleurs de référence pour chaque type de terrain (0=océan, 1=plaine, ..., 5=neige)
+        couleurs_reference = COULEURS_TERRAINS.astype(np.float32)
 
-    # Classification par plus proche centroïde dans l'espace RGB :
-    # chaque pixel est assigné au terrain dont la couleur de référence est la plus proche.
-    # Pas de seuils, pas de cas limite — chaque pixel appartient à exactement un terrain.
-    pixels_f = tableau_pixels.astype(np.float32).reshape(-1, 3)
-    # Pour chaque pixel, calcule la distance euclidienne au carré vers chaque couleur de référence
-    distances = np.array(
-        [np.sum((pixels_f - couleur) ** 2, axis=1) for couleur in couleurs_ref]
-    ).T  # forme (H*W, nb_terrains)
-    # Chaque pixel prend l'indice du terrain le plus proche
-    terrain = distances.argmin(axis=1).astype(np.int8).reshape(hauteur, largeur)
+        # Pour chaque pixel, on calcule la distance euclidienne vers chaque couleur de référence.
+        # "euclidienne" = distance en ligne droite dans l'espace 3D (rouge, vert, bleu).
+        pixels_aplatis = tableau_pixels.astype(np.float32).reshape(-1, 3)
+        distances_a_chaque_terrain = np.array(
+            [np.sum((pixels_aplatis - couleur) ** 2, axis=1) for couleur in couleurs_reference]
+        ).T  # forme résultante : (nombre_pixels, nombre_terrains)
 
-    # Fusion 55% photo originale + 45% couleur de terrain pour garder les détails visuels
-    couleurs_aplaties_terrain = couleurs_ref[terrain]
-    image_rgb_affichage = np.clip(
-        0.55 * tableau_pixels.astype(np.float32) + 0.45 * couleurs_aplaties_terrain,
-        0,
-        255,
-    ).astype(np.uint8)
+        # Chaque pixel prend l'identifiant du terrain le plus proche (argmin = index du minimum)
+        grille_terrain = distances_a_chaque_terrain.argmin(axis=1).astype(np.int8).reshape(hauteur, largeur)
 
-    return terrain.tolist(), image_rgb_affichage
+        # Fusion visuelle : 55% photo originale + 45% couleur de terrain
+        # Garde les détails visuels de la photo tout en indiquant les types de terrain
+        couleurs_terrain_aplaties = couleurs_reference[grille_terrain]
+        image_rgb_affichage = np.clip(
+            0.55 * tableau_pixels.astype(np.float32) + 0.45 * couleurs_terrain_aplaties,
+            0, 255,
+        ).astype(np.uint8)
+
+        return grille_terrain.tolist(), image_rgb_affichage

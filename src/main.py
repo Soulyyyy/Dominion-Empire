@@ -3,7 +3,7 @@ from screens.menu import MenuPrincipal
 from screens.choix_map import MenuChoixMap
 from screens.credits import Credits
 from screens.jeu import Jeu
-import ui.musique as musique
+from ui.musique import GestionnaireMusique
 
 
 class App(tk.Tk):
@@ -25,6 +25,7 @@ class App(tk.Tk):
         self.nb_bots = 80
         # L'écran actuellement affiché (un objet tk.Frame)
         self.ecran_actuel = None
+        self.gestionnaire_musique = GestionnaireMusique()
         self._afficher_ecran()
 
     def changer_ecran(self, nom_ecran):
@@ -35,7 +36,7 @@ class App(tk.Tk):
 
     def _afficher_ecran(self):
         """Crée le bon Frame selon nom_ecran_actuel et l'affiche en plein écran."""
-        musique.jouer(self.nom_ecran_actuel)
+        self.gestionnaire_musique.jouer(self.nom_ecran_actuel)
         if self.nom_ecran_actuel == "menu":
             self.ecran_actuel = MenuPrincipal(self, self.aller_choix_map, self.aller_credits)
         elif self.nom_ecran_actuel == "choix_map":

@@ -27,9 +27,10 @@ class SelecteurCouleur:
 
     def __init__(self, canvas, cx, cy, delai_apparition_ms=400):
         """
-        canvas               : le canvas tkinter sur lequel dessiner
-        cx, cy               : centre du widget (en pixels)
-        delai_apparition_ms  : délai avant apparition (pour la cascade d'animations)
+        Args:
+            canvas              : le canvas tkinter sur lequel dessiner
+            cx, cy              : centre du widget (en pixels)
+            delai_apparition_ms : délai avant apparition (pour la cascade d'animations)
         """
         self.canvas = canvas
         self._index = 0
@@ -97,18 +98,22 @@ class SelecteurCouleur:
     # ------------------------------------------------------------------
 
     def _attacher_clic(self, item, commande):
+        """Attache un clic gauche et le changement de curseur à un item canvas."""
         self.canvas.tag_bind(item, "<Button-1>", commande)
         self.canvas.tag_bind(item, "<Enter>", lambda e: self.canvas.config(cursor="hand2"))
         self.canvas.tag_bind(item, "<Leave>", lambda e: self.canvas.config(cursor=""))
 
     def _afficher(self):
+        """Rend tous les éléments du widget visibles."""
         for item in self._items:
             self.canvas.itemconfig(item, state="normal")
 
     def _precedent(self, _):
+        """Sélectionne la couleur précédente dans la palette."""
         self._index = (self._index - 1) % len(self.PALETTE)
         self.canvas.itemconfig(self._rect_couleur, fill=self.PALETTE[self._index][0])
 
     def _suivant(self, _):
+        """Sélectionne la couleur suivante dans la palette."""
         self._index = (self._index + 1) % len(self.PALETTE)
         self.canvas.itemconfig(self._rect_couleur, fill=self.PALETTE[self._index][0])

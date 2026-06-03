@@ -6,6 +6,12 @@ class Logo:
     """Le logo principal du jeu, affiché en haut du menu avec un effet de flottement."""
 
     def __init__(self, canvas, position_x=800, position_y=20):
+        """
+        Args:
+            canvas     : le canvas tkinter sur lequel afficher le logo
+            position_x : position X du centre du logo
+            position_y : position Y du bord haut du logo (avant animation de flottement)
+        """
         self.canvas = canvas
         self.position_x = position_x
         # Position Y de repos (sans offset de flottement), gardée en mémoire pour l'animation

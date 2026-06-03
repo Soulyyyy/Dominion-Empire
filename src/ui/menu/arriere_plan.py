@@ -5,6 +5,12 @@ class ArrierePlan:
     """Arrière-plan animé : charge un GIF et le fait défiler en boucle sur le canvas."""
 
     def __init__(self, canvas, largeur=1600, hauteur=800):
+        """
+        Args:
+            canvas : le canvas tkinter sur lequel afficher l'arrière-plan
+            largeur: largeur de la fenêtre en pixels (le GIF sera redimensionné à cette taille)
+            hauteur: hauteur de la fenêtre en pixels
+        """
         self.canvas = canvas
 
         # On ouvre le GIF et on extrait chaque frame dans une liste

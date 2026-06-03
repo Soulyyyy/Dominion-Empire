@@ -1,230 +1,332 @@
-"""pays.py — Classes représentant les entités jouables : Pays (base), Bot, Joueur."""
+"""pays.py — Entités jouables du jeu : Pays (base), Bot, Joueur.
+
+Un "pays" est une entité qui possède du territoire sur la carte et une population.
+- Bot : pays contrôlé par l'intelligence artificielle du jeu.
+- Joueur : pays contrôlé par la personne devant l'écran.
+"""
 
 import random
 import numpy as np
 
-# Fraction de la capacité regagnée par seconde (croissance autonome)
-TAUX_CROISSANCE = 0.005  # 0.5% de la capacité par seconde
+from models.moteurs.moteur_expansion import MoteurExpansion
 
-# Troupes maximales que peut supporter une case de territoire
-# (capacite_population = surface × CAPACITE_PAR_CASE)
+# Fraction de la capacité maximale regagnée chaque seconde (croissance autonome).
+# 0.005 = 0.5% de la capacité par seconde.
+TAUX_CROISSANCE = 0.005
+
+# Nombre de troupes maximum que peut supporter chaque case de territoire.
+# Exemple : 100 cases → capacité de 20 000 troupes.
 CAPACITE_PAR_CASE = 200
 
 
 class Pays:
-    """Représente un pays dans la partie.
+    """Représente un pays dans la partie : territoire, population, objectif.
 
-    - population          : troupes actuelles (float). Croît jusqu'à capacite_population.
-    - capacite_population : plafond de troupes, proportionnel au territoire possédé.
-    - cible               : tuple (cy, cx) visé pour l'expansion, ou None.
+    C'est la classe de base dont Bot et Joueur héritent.
+
+    Attributes:
+        index: Identifiant unique du pays. Correspond à son index dans le tableau des propriétaires.
+        nom: Nom affiché sur la carte.
+        couleur: Couleur RGB du pays (tuple de 3 entiers 0-255).
+        population: Troupes actuelles (float). Croît jusqu'à capacite_population.
+        capacite_population: Plafond de troupes, recalculé à chaque tick selon le territoire possédé.
+        cible: Case visée pour l'expansion, sous forme (ligne, colonne), ou None.
     """
 
     POP_DEPART = 5000.0
-    VITESSE = 1  # cases conquises par tick d'expansion
+    VITESSE = 1  # nombre de cases conquises par tick lors de l'expansion
 
-    def __init__(self, index: int, nom: str, couleur: tuple):
+    def __init__(self, index, nom, couleur):
+        """
+        Args:
+            index: Identifiant numérique unique du pays dans la partie.
+            nom: Nom affiché du pays.
+            couleur: Couleur RGB sous forme de tuple (rouge, vert, bleu), chaque valeur entre 0 et 255.
+        """
         self.index = index
         self.nom = nom
-        self.couleur = couleur      # (R, G, B)
+        self.couleur = couleur
         self.population = float(self.POP_DEPART)
-        self.capacite_population = float(self.POP_DEPART)  # recalculée chaque tick
-        self.cible = None           # (cy, cx) | None
-        
-    def surface(self, proprietaire) -> int:
-        """Nombre de cases actuellement possédées."""
-        return int(np.count_nonzero(proprietaire == self.index))
+        # La capacité est recalculée à chaque tick en fonction du territoire réel
+        self.capacite_population = float(self.POP_DEPART)
+        # La cible est la case vers laquelle le pays cherche à s'étendre
+        self.cible = None
 
-    def faire_croitre(self, surface: int):
-        """Le territoire fixe la capacité. La population croît ensuite à taux fixe jusqu'à cette capacité."""
-        self.capacite_population = surface * CAPACITE_PAR_CASE
-        deployed = sum(d.troupes for d in self.deploiements) if hasattr(self, 'deploiements') else 0.0
-        plafond_reserve = max(0.0, self.capacite_population - deployed)
-        gain = self.capacite_population * TAUX_CROISSANCE
-        self.population = min(self.population + gain, plafond_reserve)
+    def surface(self, tableau_proprietaires):
+        """Retourne le nombre de cases actuellement possédées par ce pays.
 
-    def faire_tick(self, proprietaire, terrain_np, tous_les_pays, on_conquete=None):
-        """Conquiert des cases vers self.cible.
+        Args:
+            tableau_proprietaires: Grille numpy des propriétaires de cases.
 
-        Construit un tableau de populations temporaire pour le moteur d'expansion
-        (gestion du combat), puis resynchronise les populations sur les objets.
-
-        Retourne True si la cible vient d'être atteinte ce tick.
-
-        Invariant requis : tous_les_pays[i].index == i pour tout i.
+        Returns:
+            Nombre entier de cases possédées.
         """
-        from models.moteurs.moteur_expansion import expansion_dirigee
+        return int(np.count_nonzero(tableau_proprietaires == self.index))
 
+    def faire_croitre(self, surface_actuelle):
+        """Augmente la population selon le territoire possédé.
+
+        La capacité maximale est proportionnelle au territoire.
+        La croissance s'applique à taux fixe (TAUX_CROISSANCE × capacité) jusqu'à atteindre le plafond.
+
+        Args:
+            surface_actuelle: Nombre de cases actuellement possédées par ce pays.
+        """
+        self.capacite_population = surface_actuelle * CAPACITE_PAR_CASE
+        # Les troupes en déploiement (si c'est un Joueur) occupent de la capacité
+        troupes_deployees = sum(d.troupes for d in self.deploiements) if hasattr(self, 'deploiements') else 0.0
+        capacite_disponible = max(0.0, self.capacite_population - troupes_deployees)
+        gain = self.capacite_population * TAUX_CROISSANCE
+        self.population = min(self.population + gain, capacite_disponible)
+
+    def faire_tick(self, tableau_proprietaires, tableau_terrain, tous_les_pays, on_conquete=None):
+        """Conquiert des cases vers self.cible lors d'un tick de jeu.
+
+        Construit un tableau temporaire de populations pour le moteur d'expansion
+        (nécessaire pour le calcul des pertes de combat), exécute l'expansion,
+        puis resynchronise les populations sur les objets Pays.
+
+        Précondition : tous_les_pays[i].index == i pour tout i (les index doivent être compacts).
+
+        Args:
+            tableau_proprietaires: Grille numpy des propriétaires (modifiée en place).
+            tableau_terrain: Grille numpy des types de terrain.
+            tous_les_pays: Liste de tous les objets Pays actifs dans la partie.
+            on_conquete: Fonction optionnelle appelée à chaque conquête, signature on_conquete(ligne, colonne).
+
+        Returns:
+            True si la case cible a été atteinte ce tick, False sinon.
+        """
         if self.cible is None:
             return False
 
-        # Tableau temporaire : populations[i] == tous_les_pays[i].population
-        pops = np.array([p.population for p in tous_les_pays], dtype=np.float64)
+        # Tableau temporaire : populations[i] = troupes du pays d'index i
+        tableau_populations = np.array([p.population for p in tous_les_pays], dtype=np.float64)
 
-        cy, cx = self.cible  # type: ignore[misc]
-        atteinte = expansion_dirigee(
-            self.index, proprietaire, terrain_np,
-            cy, cx,
+        ligne_cible, colonne_cible = self.cible
+        moteur = MoteurExpansion(self.index, tableau_proprietaires, tableau_terrain)
+        cible_atteinte = moteur.expansion_dirigee(
+            ligne_cible, colonne_cible,
             vitesse=self.VITESSE,
-            populations=pops,
+            populations=tableau_populations,
             on_conquete=on_conquete,
         )
 
-        # Resynchronisation : répercute les pertes de combat sur les objets
-        for i, p in enumerate(tous_les_pays):
-            p.population = float(pops[i])
+        # Répercute les pertes de combat sur les objets Pays réels
+        for pays in tous_les_pays:
+            pays.population = float(tableau_populations[pays.index])
 
-        if atteinte:
+        if cible_atteinte:
             self.cible = None
-        return atteinte
+        return cible_atteinte
 
 
 class Bot(Pays):
-    """Pays contrôlé par l'IA."""
+    """Pays contrôlé par l'intelligence artificielle du jeu.
+
+    À chaque tick, il choisit automatiquement une case cible et avance vers elle.
+    """
 
     POP_DEPART = 5000.0
     VITESSE = 3
 
-    def __init__(self, index: int, nom: str, couleur: tuple, strategie: str = "neutre"):
+    def __init__(self, index, nom, couleur, strategie="neutre"):
+        """
+        Args:
+            index: Identifiant unique du bot.
+            nom: Nom affiché.
+            couleur: Couleur RGB (tuple de 3 entiers 0-255).
+            strategie: Comportement du bot (pour l'instant, seule "neutre" est implémentée).
+        """
         super().__init__(index, nom, couleur)
         self.strategie = strategie
 
-    def choisir_cible(self, proprietaire, terrain_np):
-        """IA simple : s'étend vers le neutre d'abord, attaque ensuite.
+    def choisir_cible(self, tableau_proprietaires, tableau_terrain):
+        """Choisit automatiquement une case cible vers laquelle s'étendre.
 
-        Pour le territoire neutre, on vise une case DISTANTE (15-45 cases) afin
-        d'obtenir le même spread organique que lors de l'invasion ennemie.
+        Priorité 1 : une case neutre distante dans une direction aléatoire.
+            La distance crée un biais directionnel dans le moteur d'expansion,
+            ce qui donne les mêmes frontières organiques qu'une invasion ennemie.
+        Priorité 2 : une case ennemie adjacente (quand il n'y a plus de neutre accessible).
+
+        Args:
+            tableau_proprietaires: Grille numpy des propriétaires de cases.
+            tableau_terrain: Grille numpy des types de terrain.
         """
-        H, W = terrain_np.shape
-        masque = proprietaire == self.index
-        if not np.any(masque):
+        hauteur, largeur = tableau_terrain.shape
+        masque_territoire = (tableau_proprietaires == self.index)
+
+        if not np.any(masque_territoire):
             return
 
-        ys_own, xs_own = np.where(masque)
-        cy_c = float(np.mean(ys_own))
-        cx_c = float(np.mean(xs_own))
+        lignes_territoire, colonnes_territoire = np.where(masque_territoire)
+        centre_ligne = float(np.mean(lignes_territoire))
+        centre_colonne = float(np.mean(colonnes_territoire))
 
-        # Priorité 1 : case neutre distante dans une direction aléatoire.
-        # La distance crée un biais directionnel dans le moteur d'expansion,
-        # donnant les mêmes formes organiques que l'invasion ennemie.
+        # Tentative 1 : case neutre distante dans une direction aléatoire.
+        # La distance (15-45 cases) assure que le moteur crée un biais directionnel.
         for _ in range(8):
-            angle = random.uniform(0, 2 * np.pi)
-            dist = random.randint(15, 45)
-            ty = int(np.clip(cy_c + dist * np.sin(angle), 0, H - 1))
-            tx = int(np.clip(cx_c + dist * np.cos(angle), 0, W - 1))
-            if terrain_np[ty, tx] > 0 and proprietaire[ty, tx] == -1:
-                self.cible = (ty, tx)
+            angle_aleatoire = random.uniform(0, 2 * np.pi)
+            distance_aleatoire = random.randint(15, 45)
+            cible_ligne = int(np.clip(centre_ligne + distance_aleatoire * np.sin(angle_aleatoire), 0, hauteur - 1))
+            cible_colonne = int(np.clip(centre_colonne + distance_aleatoire * np.cos(angle_aleatoire), 0, largeur - 1))
+            if tableau_terrain[cible_ligne, cible_colonne] > 0 and tableau_proprietaires[cible_ligne, cible_colonne] == -1:
+                self.cible = (cible_ligne, cible_colonne)
                 return
 
-        # Priorité 2 : case ennemie adjacente (quand plus de neutre accessible)
-        adj = np.zeros((H, W), dtype=bool)
-        adj[:-1, :] |= masque[1:,  :]
-        adj[1:,  :] |= masque[:-1, :]
-        adj[:, :-1] |= masque[:, 1:]
-        adj[:,  1:] |= masque[:, :-1]
-        adj &= ~masque & (terrain_np > 0)
+        # Tentative 2 : case ennemie directement adjacente au territoire
+        cases_adjacentes = np.zeros((hauteur, largeur), dtype=bool)
+        cases_adjacentes[:-1, :] |= masque_territoire[1:, :]
+        cases_adjacentes[1:, :]  |= masque_territoire[:-1, :]
+        cases_adjacentes[:, :-1] |= masque_territoire[:, 1:]
+        cases_adjacentes[:, 1:]  |= masque_territoire[:, :-1]
+        cases_adjacentes &= ~masque_territoire & (tableau_terrain > 0)
 
-        ennemis = np.argwhere(adj & (proprietaire >= 0))
-        if len(ennemis) > 0:
-            c = ennemis[random.randint(0, len(ennemis) - 1)]
-            self.cible = (int(c[0]), int(c[1]))
+        cases_ennemies = np.argwhere(cases_adjacentes & (tableau_proprietaires >= 0))
+        if len(cases_ennemies) > 0:
+            case_choisie = cases_ennemies[random.randint(0, len(cases_ennemies) - 1)]
+            self.cible = (int(case_choisie[0]), int(case_choisie[1]))
 
 
-# Fraction de la réserve engagée à chaque clic de déploiement
+# Fraction de la réserve de troupes engagée à chaque clic de déploiement du joueur.
+# 0.25 = le joueur engage 25% de ses troupes actuelles à chaque clic.
 FRACTION_DEPLOIEMENT = 0.25
 
 
 class Deploiement:
-    """Un push militaire vers une cible, avec sa propre réserve de troupes."""
+    """Un groupe de troupes envoyé vers une case cible par le joueur.
 
-    def __init__(self, cible_y: int, cible_x: int, troupes: float):
-        self.cible = (cible_y, cible_x)
+    Le joueur peut avoir plusieurs déploiements actifs simultanément.
+    Chaque déploiement a sa propre réserve de troupes et avance vers sa cible.
+
+    Attributes:
+        cible: Tuple (ligne, colonne) de la case visée.
+        troupes: Nombre de troupes engagées dans ce déploiement (float).
+    """
+
+    def __init__(self, cible_ligne, cible_colonne, troupes):
+        """
+        Args:
+            cible_ligne: Ligne de la case cible.
+            cible_colonne: Colonne de la case cible.
+            troupes: Nombre initial de troupes dans ce déploiement.
+        """
+        self.cible = (cible_ligne, cible_colonne)
         self.troupes = troupes
 
 
 class Joueur(Pays):
-    """Pays contrôlé par le joueur humain.
+    """Pays contrôlé par la personne devant l'écran.
 
-    Plusieurs déploiements peuvent être actifs simultanément.
-    Chaque clic engage FRACTION_DEPLOIEMENT de la réserve courante.
+    Le joueur peut envoyer plusieurs déploiements simultanément en cliquant sur la carte.
+    Chaque clic engage FRACTION_DEPLOIEMENT de la réserve actuelle.
+
+    Attributes:
+        deploiements: Liste des déploiements actifs (objets Deploiement).
     """
 
     POP_DEPART = 10000.0
     VITESSE = 1
 
-    def __init__(self, index: int, nom: str, couleur: tuple):
+    def __init__(self, index, nom, couleur):
+        """
+        Args:
+            index: Identifiant unique du joueur dans la partie.
+            nom: Nom affiché.
+            couleur: Couleur RGB (tuple de 3 entiers 0-255).
+        """
         super().__init__(index, nom, couleur)
-        self.deploiements: list = []
+        self.deploiements = []
 
     @property
-    def population_totale(self) -> float:
-        """Réserve + troupes en déploiement."""
+    def population_totale(self):
+        """Troupes totales : réserve + toutes les troupes en déploiement.
+
+        Returns:
+            Nombre total de troupes (float).
+        """
         return self.population + sum(d.troupes for d in self.deploiements)
 
-    def ajouter_deploiement(self, cy: int, cx: int):
-        """Engage FRACTION_DEPLOIEMENT de la réserve vers (cy, cx)."""
-        engagees = self.population * FRACTION_DEPLOIEMENT
-        if engagees < 1.0:
-            return
-        self.population -= engagees
-        self.deploiements.append(Deploiement(cy, cx, engagees))
+    def ajouter_deploiement(self, ligne_cible, colonne_cible):
+        """Crée un nouveau déploiement en engageant FRACTION_DEPLOIEMENT de la réserve.
 
-    def faire_tick(self, proprietaire, terrain_np, tous_les_pays, on_conquete=None):
-        """Avance tous les déploiements d'un tick.
-
-        Chaque déploiement combat avec ses propres troupes ; les pertes ennemies
-        sont accumulées entre les déploiements du même tick.
-        Retourne True quand il n'y a plus aucun déploiement actif.
+        Args:
+            ligne_cible: Ligne de la case cible.
+            colonne_cible: Colonne de la case cible.
         """
-        from models.moteurs.moteur_expansion import expansion_dirigee
+        troupes_engagees = self.population * FRACTION_DEPLOIEMENT
+        if troupes_engagees < 1.0:
+            return
+        self.population -= troupes_engagees
+        self.deploiements.append(Deploiement(ligne_cible, colonne_cible, troupes_engagees))
 
+    def faire_tick(self, tableau_proprietaires, tableau_terrain, tous_les_pays, on_conquete=None):
+        """Avance tous les déploiements actifs d'un tick.
+
+        Chaque déploiement combat avec ses propres troupes.
+        Les pertes ennemies sont accumulées et partagées entre les déploiements du même tick.
+
+        Args:
+            tableau_proprietaires: Grille numpy des propriétaires (modifiée en place).
+            tableau_terrain: Grille numpy des types de terrain.
+            tous_les_pays: Liste de tous les objets Pays actifs dans la partie.
+            on_conquete: Fonction optionnelle appelée à chaque conquête, signature on_conquete(ligne, colonne).
+
+        Returns:
+            True quand il n'y a plus aucun déploiement actif, False sinon.
+        """
         if not self.deploiements:
             return True
 
-        # Snapshot ennemi partagé — mis à jour après chaque déploiement
-        pops_ennemis = {
+        # Snapshot des troupes ennemies, partagé entre tous les déploiements du tick.
+        # Les pertes subies par l'ennemi sur un déploiement sont visibles aux déploiements suivants.
+        troupes_ennemies_snapshot = {
             p.index: p.population
             for p in tous_les_pays if p.index != self.index
         }
 
-        actifs = []
-        for depl in self.deploiements:
-            if depl.troupes < 1.0:
+        deploiements_encore_actifs = []
+        for deploiement in self.deploiements:
+            if deploiement.troupes < 1.0:
                 continue
 
-            # Construit le tableau populations pour ce déploiement
-            pops = np.zeros(len(tous_les_pays), dtype=np.float64)
-            for p in tous_les_pays:
-                pops[p.index] = pops_ennemis.get(p.index, p.population)
-            pops[self.index] = depl.troupes
+            # Construction du tableau de populations pour ce déploiement
+            tableau_populations = np.zeros(len(tous_les_pays), dtype=np.float64)
+            for pays in tous_les_pays:
+                tableau_populations[pays.index] = troupes_ennemies_snapshot.get(pays.index, pays.population)
+            tableau_populations[self.index] = deploiement.troupes
 
-            cy, cx = depl.cible
-            atteinte = expansion_dirigee(
-                self.index, proprietaire, terrain_np,
-                cy, cx, vitesse=self.VITESSE,
-                populations=pops,
+            ligne_cible, colonne_cible = deploiement.cible
+            moteur = MoteurExpansion(self.index, tableau_proprietaires, tableau_terrain)
+            cible_atteinte = moteur.expansion_dirigee(
+                ligne_cible, colonne_cible,
+                vitesse=self.VITESSE,
+                populations=tableau_populations,
                 on_conquete=on_conquete,
             )
 
-            troupes_avant = depl.troupes
-            depl.troupes = float(pops[self.index])
+            troupes_avant_tick = deploiement.troupes
+            deploiement.troupes = float(tableau_populations[self.index])
 
-            # Propage les pertes ennemies pour les déploiements suivants
-            for p in tous_les_pays:
-                if p.index != self.index:
-                    pops_ennemis[p.index] = float(pops[p.index])
+            # Propage les pertes ennemies pour les déploiements suivants de ce tick
+            for pays in tous_les_pays:
+                if pays.index != self.index:
+                    troupes_ennemies_snapshot[pays.index] = float(tableau_populations[pays.index])
 
-            bloque = (depl.troupes == troupes_avant)  # aucune case conquise, aucune perte
+            # Un déploiement est "bloqué" si aucune case n'a changé et aucune troupe n'a été perdue
+            deploiement_bloque = (deploiement.troupes == troupes_avant_tick)
+            deploiement_termine = cible_atteinte or deploiement.troupes < 10.0 or deploiement_bloque
 
-            if atteinte or depl.troupes < 10.0 or bloque:
-                # Déploiement terminé : on récupère les troupes restantes
-                self.population += depl.troupes
+            if deploiement_termine:
+                # On récupère les troupes restantes dans la réserve
+                self.population += deploiement.troupes
             else:
-                actifs.append(depl)
+                deploiements_encore_actifs.append(deploiement)
 
-        # Répercute les pertes ennemies sur les objets
-        for p in tous_les_pays:
-            if p.index != self.index and p.index in pops_ennemis:
-                p.population = pops_ennemis[p.index]
+        # Répercute les pertes ennemies sur les objets Pays réels
+        for pays in tous_les_pays:
+            if pays.index != self.index and pays.index in troupes_ennemies_snapshot:
+                pays.population = troupes_ennemies_snapshot[pays.index]
 
-        self.deploiements = actifs
+        self.deploiements = deploiements_encore_actifs
         return len(self.deploiements) == 0

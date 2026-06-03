@@ -3,7 +3,7 @@ import math
 from ui.menu.arriere_plan import ArrierePlan
 from ui.menu.logo import Logo
 from ui.menu.bouton import Bouton
-from ui.menu.animations import FadeIn, Sway, animer_sway
+from ui.menu.animations import FadeIn, Sway
 from ui.menu.corde import Corde
 
 # Décalage horizontal depuis le bord du bouton pour placer les attaches des cordes
@@ -18,6 +18,12 @@ class MenuPrincipal(tk.Frame):
     """L'écran du menu principal : logo, bouton Jouer, bouton Crédits, cordes décoratives."""
 
     def __init__(self, parent, cliquer_jouer, cliquer_credits):
+        """
+        Args:
+            parent          : fenêtre parente (App)
+            cliquer_jouer   : callback appelé quand le joueur clique sur Jouer
+            cliquer_credits : callback appelé quand le joueur clique sur Crédits
+        """
         super().__init__(parent)
 
         width, height = parent.W, parent.H
@@ -37,6 +43,7 @@ class MenuPrincipal(tk.Frame):
         
 
     def initialiser_boutons(self, width, height, cliquer_jouer, cliquer_credits):
+        """Crée les boutons Jouer et Crédits avec leurs animations de fondu."""
         unit_y = height / 800
         centre_x = width // 2 - 150  # 150 = moitié de la largeur du bouton (300)
         
@@ -70,13 +77,14 @@ class MenuPrincipal(tk.Frame):
         
 
     def gestionnaire_corde(self):
+        """Crée les cordes décoratives et lance l'animation de balancement."""
         def creer_corde(ancrage_x, extremite_x, extremite_y):
-            """Crée une corde qui pend de (ancrage_x, ACCROCHE_Y) jusqu'à (extremite_x, extremite_y).
+            """Crée une corde qui pend de (ancrage_x, 0) jusqu'à (extremite_x, extremite_y).
 
-            Params:
-                ancrage_x : position X de l'attache en haut
-                extremite_x : position X de l'extrémité en bas (doit être proche de ancrage_x pour un bel effet)
-                extremite_y : position Y de l'extrémité en bas (doit être plus bas que ACCROCHE_Y)
+            Args:
+                ancrage_x   : position X de l'attache en haut
+                extremite_x : position X de l'extrémité en bas
+                extremite_y : position Y de l'extrémité en bas (doit être plus bas que 0)
             """
             # Calcule la longueur totale de la corde en fonction des points de départ et d'arrivée, plus une extension pour qu'elle pendue
             longueur_corde = (
@@ -123,7 +131,7 @@ class MenuPrincipal(tk.Frame):
         # Lance les animations de balancement en continu (phase=1.0 pour démarrer décalé)
         Sway(
             self.canvas,
-            lambda decalage_x: animer_sway(
+            lambda decalage_x: Sway.animer_sway(
                 decalage_x,
                 [self.bouton_jouer, self.bouton_credits],
                 self.corde_gauche,

@@ -24,6 +24,16 @@ class Corde:
     INCLINAISON_RAYURE = 0.55    # facteur d'inclinaison des rayures par rapport à la tangente
 
     def __init__(self, canvas, ancrage_x, bx_repos, by_repos, longueur, nb_points=50, epaisseur=5):
+        """
+        Args:
+            canvas    : le canvas tkinter sur lequel dessiner la corde
+            ancrage_x : position X du point d'attache en haut (fixe, ne bouge pas)
+            bx_repos  : position X de repos de l'extrémité basse
+            by_repos  : position Y de repos de l'extrémité basse
+            longueur  : longueur totale de la corde (détermine la courbure)
+            nb_points : nombre de points qui composent la courbe de Bézier
+            epaisseur : épaisseur de base de la corde en pixels
+        """
         self.canvas = canvas
         # Point d'attache haut de la corde (fixe, ne bouge pas)
         self.ancrage_x = ancrage_x
@@ -80,7 +90,11 @@ class Corde:
             self.canvas.itemconfig(identifiant, state=etat_visibilite, stipple=motif)
 
     def lower_below(self, canvas_item_id):
-        """Place toutes les lignes de la corde derrière l'élément canvas donné."""
+        """Place toutes les lignes de la corde derrière l'élément canvas donné.
+
+        Args:
+            canvas_item_id : identifiant de l'élément canvas devant lequel la corde doit passer
+        """
         for identifiant in self.couches_fond:
             self.canvas.tag_lower(identifiant, canvas_item_id)
         for identifiant in self.rayures:
