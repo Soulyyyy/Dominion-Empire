@@ -3,6 +3,7 @@ import numpy as np
 
 from ui.map import Map
 from ui.hud import Hud
+from ui.popup_defaite import PopupDefaite
 from models.pays import Bot, Joueur
 from models.chargeurs_csv.chargeur_bots import charger_bots
 
@@ -89,6 +90,8 @@ class Jeu(tk.Frame):
     def _demarrer_jeu(self):
         """Lance toutes les boucles de jeu."""
         self.map.activer_mode_conquete(self._on_clic_conquete)
+        self._joueur_actif = False
+        self._game_over = False
         self.after(INTERVALLE_RENDU_MS,      self._boucle_rendu)
         self.after(INTERVALLE_POPULATION_MS, self._boucle_population)
         self.after(INTERVALLE_BOTS_MS,       self._boucle_tous_les_bots)
@@ -107,40 +110,55 @@ class Jeu(tk.Frame):
                                self.pays, self.map.peindre_case)
         self.after(INTERVALLE_BOTS_MS, self._boucle_tous_les_bots)
 
-    # ------------------------------------------------------------------
-    # Conquête joueur
-    # ------------------------------------------------------------------
-
     def _on_clic_conquete(self, cy, cx):
-        """Le joueur définit une nouvelle cible en cliquant."""
-        self.joueur.definir_cible(cy, cx)
-        self._boucle_joueur()
+        """Chaque clic engage 25% de la réserve dans un nouveau déploiement vers (cy, cx)."""
+        self.joueur.ajouter_deploiement(cy, cx)
+        if not self._joueur_actif:
+            self._joueur_actif = True
+            self._boucle_joueur()
 
     def _boucle_joueur(self):
-        """Conquiert 1 case pour le joueur et se reprogramme si la cible est active."""
-        if self.joueur.cible is None:
-            return
-        atteinte = self.joueur.faire_tick(
+        """Avance tous les déploiements actifs du joueur et se reprogramme."""
+        tous_finis = self.joueur.faire_tick(
             self.map.proprietaire, self.map.terrain_np,
             self.pays, self.map.peindre_case
         )
-        if not atteinte:
+        if tous_finis:
+            self._joueur_actif = False
+        else:
             self.after(INTERVALLE_JOUEUR_MS, self._boucle_joueur)
-
-    # ------------------------------------------------------------------
-    # Boucle population (1×/s)
-    # ------------------------------------------------------------------
 
     def _boucle_population(self):
         """Fait croître toutes les populations et met à jour le HUD."""
+        if self._game_over:
+            return
+
         for p in self.pays:
             p.faire_croitre(p.surface(self.map.proprietaire))
 
         surface_joueur = self.joueur.surface(self.map.proprietaire)
+
+        # Détection de défaite : plus aucun territoire et plus de troupes
+        if surface_joueur == 0 and self.joueur.population_totale < 1.0:
+            self._game_over = True
+            self._afficher_defaite()
+            return
+
         self.hud.mettre_a_jour(
-            self.joueur.population, 0, surface_joueur, self._surface_totale
+            self.joueur.population_totale, surface_joueur, self._surface_totale
         )
         self.map.rafraichir_labels(self.pays)
 
         self.after(INTERVALLE_POPULATION_MS, self._boucle_population)
+
+    def _afficher_defaite(self):
+        PopupDefaite(
+            self.map.canvas,
+            self.map.largeur_canvas,
+            self.map.hauteur_canvas,
+            on_retour_menu=self._retour_menu
+        )
+
+    def _retour_menu(self):
+        self.master.changer_ecran("menu")
 

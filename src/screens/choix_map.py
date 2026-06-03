@@ -11,7 +11,7 @@ from ui.menu.selecteur_couleur import SelecteurCouleur
 CHEMIN_CARTE_REELLE = "assets/img/world_map.jpg"
 
 # Paramètres du sélecteur de bots
-NB_BOTS_DEFAUT = 25
+NB_BOTS_DEFAUT = 40
 NB_BOTS_MIN = 1
 NB_BOTS_MAX = 80
 

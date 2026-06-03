@@ -12,13 +12,20 @@ import threading
 # Windows: winsound | Linux: aplay | macOS: afplay
 def _play_loop(path):
     """Plays a WAV file in a background thread, looping until _stop_event is set."""
-    while not _stop_event.is_set():
-        if sys.platform == "win32":
-            import winsound # Très cursed au niveau de la gestion des dépendances, mais c'est la seule façon simple de jouer du son en boucle sur Windows sans installer de bibliothèque externe
-            winsound.PlaySound(path, winsound.SND_FILENAME)
-        elif sys.platform == "darwin":
+    import time
+    if sys.platform == "win32":
+        import winsound
+        while not _stop_event.is_set():
+            winsound.PlaySound(path, winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_LOOP)
+            # SND_LOOP+SND_ASYNC handles looping natively; just wait for stop signal
+            while not _stop_event.is_set():
+                time.sleep(0.1)
+        winsound.PlaySound(None, winsound.SND_PURGE)
+    elif sys.platform == "darwin":
+        while not _stop_event.is_set():
             subprocess.run(["afplay", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        else:
+    else:
+        while not _stop_event.is_set():
             subprocess.run(["aplay", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 _thread: threading.Thread | None = None

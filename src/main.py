@@ -22,7 +22,7 @@ class App(tk.Tk):
         # Chemin vers l'image de la carte réelle (utilisé seulement si type_carte == "reelle")
         self.chemin_image_carte = "assets/img/world_map.jpg"
         # Nombre de bots choisi dans l'écran de sélection
-        self.nb_bots = 60
+        self.nb_bots = 80
         # L'écran actuellement affiché (un objet tk.Frame)
         self.ecran_actuel = None
         self._afficher_ecran()

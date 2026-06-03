@@ -251,10 +251,13 @@ class Map:
             if np.count_nonzero(masque) < MIN_CASES:
                 continue
             ys, xs = np.where(masque)
-            pop = int(p.population)
-            pop_txt = f"{pop // 1000}K" if pop >= 1000 else str(pop)
+            pop = int(p.population_totale) if hasattr(p, 'population_totale') else int(p.population)
+            cap = int(p.capacite_population)
+            fmt = lambda v: f"{v // 1000}K" if v >= 1000 else str(v)
+            depls = getattr(p, 'deploiements', [])
+            suffixe = f" [{len(depls)}▶]" if depls else ""
             self._label_data.append(
-                (f"{p.nom}\n{pop_txt}", float(np.mean(ys)), float(np.mean(xs)))
+                (f"{p.nom}{suffixe}\n{fmt(pop)}/{fmt(cap)}", float(np.mean(ys)), float(np.mean(xs)))
             )
         self._repositionner_labels(create=True)
 
