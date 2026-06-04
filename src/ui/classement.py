@@ -62,13 +62,12 @@ class Classement(tk.Canvas):
         }
         return ids
 
-    def mettre_a_jour(self, noms, couleurs, surfaces, ors, populations,
+    def mettre_a_jour(self, noms, surfaces, ors, populations,
                       surface_totale, index_joueur):
         """Met à jour le tableau de classement.
 
         Args:
             noms: Liste des noms de pays (list[str]).
-            couleurs: Liste des couleurs RGB de chaque pays (list[tuple]).
             surfaces: Tableau numpy du nombre de cases possédées par chaque pays.
             ors: Tableau numpy des ressources or de chaque pays.
             populations: Tableau numpy des troupes de chaque pays.

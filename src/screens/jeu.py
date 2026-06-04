@@ -7,7 +7,7 @@ from ui.popup_defaite import PopupDefaite
 from models.pays import Bot, Joueur
 from models.chargeurs_csv.chargeur_bots import ChargeurBots
 
-# Taille de la grille de jeu (lignes × colonnes)
+# Taille de la grille de jeu (lignes x colonnes)
 HAUTEUR_CARTE = 400
 LARGEUR_CARTE = 800
 

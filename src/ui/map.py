@@ -96,7 +96,7 @@ class Map:
 
         # Labels des pays (nom + population) affichés sur la carte
         self._label_items = []  # items canvas actuels
-        self._label_data = []  # (nom, pop, cy_t, cx_t) mis à jour 1×/s
+        self._label_data = []  # (nom, pop, cy_t, cx_t) mis à jour 1x/s
 
         self._redessiner()
 
@@ -244,7 +244,7 @@ class Map:
             self._marqueur_canvas = None
 
     def rafraichir_labels(self, pays_list):
-        """Recrée les labels nom+population pour chaque pays (appelé 1×/s)."""
+        """Recrée les labels nom+population pour chaque pays (appelé 1x/s)."""
         MIN_CASES = 80
         self._label_data = []
         for p in pays_list:
@@ -309,7 +309,7 @@ class Map:
         """Centre la vue sur la position terrain (cy, cx) au niveau de zoom donné.
 
         cy, cx     : coordonnées terrain (ligne, colonne) de la cible
-        zoom_cible : niveau de zoom final (None = 5 × zoom_minimum, plafonné à 8)
+        zoom_cible : niveau de zoom final (None = 5 x zoom_minimum, plafonné à 8)
         """
         zoom_cible = min(self.zoom_minimum * 5, 8.0)
 
@@ -333,7 +333,7 @@ class Map:
         # Récupérer toutes les cases de terre disponibles sous forme de tableau [[y, x], ...]
         cases_terre = np.argwhere(self.terrain_np > 0)
 
-        # Choisir nb_pays positions espacées d'au moins 2× le rayon de départ
+        # Choisir nb_pays positions espacées d'au moins 2x le rayon de départ
         distance_min = rayon_depart * 2 + 1
         rng = np.random.default_rng()
         positions = []

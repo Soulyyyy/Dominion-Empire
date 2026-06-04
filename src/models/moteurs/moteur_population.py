@@ -56,7 +56,7 @@ class MoteurPopulation:
         """Calcule le nombre de cases possédées par chaque pays.
 
         Args:
-            tableau_proprietaires: Grille numpy (lignes × colonnes) des propriétaires de cases.
+            tableau_proprietaires: Grille numpy (lignes x colonnes) des propriétaires de cases.
                 -1 = neutre, 0..N = index du pays propriétaire.
 
         Returns:
@@ -72,7 +72,7 @@ class MoteurPopulation:
     def faire_croitre(self, tableau_surfaces):
         """Augmente chaque population selon la surface possédée.
 
-        La croissance est linéaire : surface × GAIN_PAR_CASE_PAR_SECONDE troupes gagnées.
+        La croissance est linéaire : surface x GAIN_PAR_CASE_PAR_SECONDE troupes gagnées.
         Modifie self.populations en place.
 
         Args:

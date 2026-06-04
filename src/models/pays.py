@@ -67,7 +67,7 @@ class Pays:
         """Augmente la population selon le territoire possédé.
 
         La capacité maximale est proportionnelle au territoire.
-        La croissance s'applique à taux fixe (TAUX_CROISSANCE × capacité) jusqu'à atteindre le plafond.
+        La croissance s'applique à taux fixe (TAUX_CROISSANCE x capacité) jusqu'à atteindre le plafond.
 
         Args:
             surface_actuelle: Nombre de cases actuellement possédées par ce pays.

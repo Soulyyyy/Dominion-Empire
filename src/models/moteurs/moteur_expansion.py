@@ -26,10 +26,10 @@ class MoteurExpansion:
     Args:
         index_pays: Identifiant numérique du pays qui conquiert.
             Correspond à l'index dans la liste des pays.
-        tableau_proprietaires: Grille numpy (lignes × colonnes) indiquant le propriétaire
+        tableau_proprietaires: Grille numpy (lignes x colonnes) indiquant le propriétaire
             de chaque case. -1 = neutre (sans propriétaire), 0..N = index d'un pays.
             Ce tableau est modifié en place lors des conquêtes.
-        tableau_terrain: Grille numpy (lignes × colonnes) indiquant le type de terrain.
+        tableau_terrain: Grille numpy (lignes x colonnes) indiquant le type de terrain.
             0 = océan (infranchissable), >0 = terre.
     """
 
@@ -447,7 +447,7 @@ class MoteurExpansion:
         Le budget représente le nombre de cases conquises ce tick. Il augmente avec la
         population du pays (une grande armée avance plus vite), selon une courbe
         racine carrée (concave) : gains rapides au début, plateau ensuite.
-        Exemples : 1 000 troupes → ×1, 4 000 → ×2, 10 000 → ×3.2 (× vitesse de base).
+        Exemples : 1 000 troupes → x1, 4 000 → x2, 10 000 → x3.2 (x vitesse de base).
 
         Args:
             candidats_tries: Tableau numpy (N, 2) des cases triées du meilleur au pire score.
@@ -524,7 +524,7 @@ class MoteurExpansion:
         if troupes_attaquant < 1.0:
             return 0.0, False
 
-        # Ratio de force : 1.0 = équilibré, 2.0 = défenseur 2× plus fort, etc.
+        # Ratio de force : 1.0 = équilibré, 2.0 = défenseur 2x plus fort, etc.
         # Clampage entre 0.2 et 2.5 pour éviter les calculs aberrants
         ratio_force = max(0.2, min(2.5, troupes_defenseur / max(1.0, troupes_attaquant)))
 

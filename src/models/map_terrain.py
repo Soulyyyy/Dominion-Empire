@@ -37,7 +37,7 @@ class GenerateurTerrain:
             largeur: Nombre de colonnes de la grille.
 
         Returns:
-            Liste Python 2D (hauteur × largeur) d'entiers représentant les types de terrain.
+            Liste Python 2D (hauteur x largeur) d'entiers représentant les types de terrain.
         """
         # Graine aléatoire différente à chaque appel pour avoir une carte unique
         seed = randint(0, 2**31 - 1)
@@ -63,7 +63,7 @@ class GenerateurTerrain:
             # Coordonnées continues de chaque pixel dans la grille de bruit
             coordonnees_colonne = np.linspace(0, largeur_grille - 2, largeur, endpoint=False)
             coordonnees_ligne = np.linspace(0, hauteur_grille - 2, hauteur, endpoint=False)
-            # Duplication pour avoir des grilles 2D de coordonnées (hauteur × largeur) au lieu de 1D
+            # Duplication pour avoir des grilles 2D de coordonnées (hauteur x largeur) au lieu de 1D
             # Grille colonne contient la coordonnée de colonne de bruit pour chaque pixel, idem pour ligne
             grille_colonnes, grille_lignes = np.meshgrid(coordonnees_colonne, coordonnees_ligne)
 
