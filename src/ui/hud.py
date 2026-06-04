@@ -8,7 +8,7 @@ TEXTE_VALEUR = "#f0e2b7"
 
 
 def _fmt(n):
-    """12345 → '12 345'"""
+    """12345 -> '12 345'"""
     return f"{int(n):,}".replace(",", "\u202f")
 
 

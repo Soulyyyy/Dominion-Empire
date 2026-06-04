@@ -153,7 +153,7 @@ class Classement(tk.Canvas):
     def _formater_or(nombre):
         """Formate un montant d'or pour l'affichage compact.
 
-        Exemples : 1500 → '1K', 2500000 → '2.50M'.
+        Exemples : 1500 -> '1K', 2500000 -> '2.50M'.
 
         Args:
             nombre: Valeur numérique à formater.
@@ -172,7 +172,7 @@ class Classement(tk.Canvas):
     def _formater_population(nombre):
         """Formate un nombre de troupes pour l'affichage compact.
 
-        Exemples : 1500 → '1K', 2500000 → '2.5M'.
+        Exemples : 1500 -> '1K', 2500000 -> '2.5M'.
 
         Args:
             nombre: Valeur numérique à formater.

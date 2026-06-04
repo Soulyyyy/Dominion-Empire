@@ -11,7 +11,7 @@ import subprocess
 import sys
 import threading
 
-# Association écran → fichier audio à jouer
+# Association écran -> fichier audio à jouer
 MUSIQUES_PAR_ECRAN = {
     "menu": "assets/sound/Musique menu principal.wav",
     "choix_map": "assets/sound/Musique sélection.wav",

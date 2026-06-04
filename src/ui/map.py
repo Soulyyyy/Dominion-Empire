@@ -182,7 +182,7 @@ class Map:
         Le joueur peut cliquer plusieurs fois pour changer d'avis.
         La finalisation a lieu quand le timer atteint zéro (géré par jeu.py).
         """
-        # Conversion pixels canvas → cases du terrain
+        # Conversion pixels canvas -> cases du terrain
         cx = int(self.pan_x + evenement.x / self.zoom)
         cy = int(self.pan_y + evenement.y / self.zoom)
 
@@ -214,7 +214,7 @@ class Map:
             return
 
         cy, cx = self._pos_marqueur_terrain
-        # Conversion coordonnées terrain → pixels canvas
+        # Conversion coordonnées terrain -> pixels canvas
         canvas_x = (cx - self.pan_x) * self.zoom
         canvas_y = (cy - self.pan_y) * self.zoom
         # Rayon du cercle en pixels canvas (fixe, indépendant du zoom)
@@ -404,7 +404,7 @@ class Map:
             + self.pixels_terrain[:, :, 1].astype(np.float32)
             + self.pixels_terrain[:, :, 2].astype(np.float32)
         ) / (3.0 * 255.0)
-        # Facteur de modulation : terrain sombre → légèrement plus sombre, terrain clair → légèrement plus clair
+        # Facteur de modulation : terrain sombre -> légèrement plus sombre, terrain clair -> légèrement plus clair
         mod = 0.82 + lum * 0.36  # plage 0.82 .. 1.18
 
         for index_pays, (r, g, b) in enumerate(self.couleurs_pays):
@@ -542,7 +542,7 @@ class Map:
         """Différencie un clic simple d'un drag. Si c'est un clic, déclenche la conquête."""
         if self._drag_actif or self._rappel_conquete is None:
             return  # c'était un drag ou pas de mode conquête actif
-        # Conversion pixels canvas → cases terrain
+        # Conversion pixels canvas -> cases terrain
         cx = int(self.pan_x + evenement.x / self.zoom)
         cy = int(self.pan_y + evenement.y / self.zoom)
         cy = max(0, min(self.hauteur - 1, cy))

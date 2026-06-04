@@ -15,7 +15,7 @@ from models.moteurs.moteur_expansion import MoteurExpansion
 TAUX_CROISSANCE = 0.005
 
 # Nombre de troupes maximum que peut supporter chaque case de territoire.
-# Exemple : 100 cases → capacité de 20 000 troupes.
+# Exemple : 100 cases -> capacité de 20 000 troupes.
 CAPACITE_PAR_CASE = 200
 
 

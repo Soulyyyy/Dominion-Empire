@@ -1,5 +1,5 @@
 class SelecteurCouleur:
-    """Widget ←/→ pour sélectionner une couleur parmi une palette, affiché sur un canvas Tkinter.
+    """Widget ←/-> pour sélectionner une couleur parmi une palette, affiché sur un canvas Tkinter.
 
     Même structure visuelle que SelecteurNombre : deux boutons flèches encadrent une
     zone colorée qui reflète la couleur actuellement choisie.
@@ -91,7 +91,7 @@ class SelecteurCouleur:
         self._txt_droite = canvas.create_text(
             xr + self.TAILLE_BTN // 2,
             y0 + self.TAILLE_BTN // 2,
-            text="→",
+            text="->",
             fill=self.COULEUR_TEXTE,
             font=("Courier", 20, "bold"),
             state="hidden",

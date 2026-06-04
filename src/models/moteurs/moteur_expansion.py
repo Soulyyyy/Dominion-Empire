@@ -281,7 +281,7 @@ class MoteurExpansion:
         bruit_aleatoire = np.random.uniform(0, 7, len(candidats)) + 10.0
 
         # Facteur de remplissage : légère préférence pour les cases entourées de peu d'alliés.
-        # 0 voisin → facteur 10.0 (priorité haute), 8 voisins → facteur 6.0 (priorité basse).
+        # 0 voisin -> facteur 10.0 (priorité haute), 8 voisins -> facteur 6.0 (priorité basse).
         facteur_remplissage = np.maximum(0.0, 10.0 - compte_voisins_amis * 0.5)
 
         scores = bruit_aleatoire * facteur_remplissage
@@ -506,7 +506,7 @@ class MoteurExpansion:
         Le budget représente le nombre de cases conquises ce tick. Il augmente avec la
         population du pays (une grande armée avance plus vite), selon une courbe
         racine carrée (concave) : gains rapides au début, plateau ensuite.
-        Exemples : 1 000 troupes → x1, 4 000 → x2, 10 000 → x3.2 (x vitesse de base).
+        Exemples : 1 000 troupes -> x1, 4 000 -> x2, 10 000 -> x3.2 (x vitesse de base).
 
         Args:
             candidats_tries: Tableau numpy (N, 2) des cases triées du meilleur au pire score.
@@ -593,7 +593,7 @@ class MoteurExpansion:
             0.2, min(2.5, troupes_defenseur / max(1.0, troupes_attaquant))
         )
 
-        # Pertes pour chacun : fort défenseur → lourdes pertes attaquant / légères pertes défenseur
+        # Pertes pour chacun : fort défenseur -> lourdes pertes attaquant / légères pertes défenseur
         pertes_attaquant = ratio_force * 12.0
         pertes_defenseur = (1.0 / ratio_force) * 12.0
 
