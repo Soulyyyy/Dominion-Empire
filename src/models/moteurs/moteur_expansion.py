@@ -548,7 +548,7 @@ class MoteurExpansion:
 
             if est_case_ennemie and populations is not None:
                 cout, peut_continuer = self._resoudre_combat(
-                    ligne_case, colonne_case, index_ennemi, populations
+                    index_ennemi, populations
                 )
                 if not peut_continuer:
                     break
@@ -564,7 +564,7 @@ class MoteurExpansion:
             if on_conquete is not None:
                 on_conquete(ligne_case, colonne_case)
 
-    def _resoudre_combat(self, ligne_case, colonne_case, index_ennemi, populations):
+    def _resoudre_combat(self, index_ennemi, populations):
         """Applique les pertes de combat lors de la conquête d'une case ennemie.
 
         Modèle symétrique : les deux camps perdent des troupes.
