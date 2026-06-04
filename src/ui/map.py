@@ -501,9 +501,7 @@ class Map:
             self._pixels_jeu_np[ty, tx, 1] = min(255, int(g * mod))
             self._pixels_jeu_np[ty, tx, 2] = min(255, int(b * mod))
 
-    # ------------------------------------------------------------------
     # Gestion des événements souris
-    # ------------------------------------------------------------------
 
     def _on_molette(self, evenement):
         """Zoom avant ou arrière centré sur la position de la souris."""

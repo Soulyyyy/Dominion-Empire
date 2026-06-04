@@ -37,7 +37,7 @@ class SelecteurNombre:
         x_depart = cx - largeur_totale // 2
         y_depart = cy - self.TAILLE_BTN // 2
 
-        # ---- Bouton − ----
+        # Bouton −
         x_moins = x_depart
         self._rect_moins = canvas.create_rectangle(
             x_moins, y_depart,
@@ -46,13 +46,13 @@ class SelecteurNombre:
         )
         self._txt_moins = canvas.create_text(
             x_moins + self.TAILLE_BTN // 2, y_depart + self.TAILLE_BTN // 2,
-            text="−", fill=self.COULEUR_TEXTE_BTN,
+            text="-", fill=self.COULEUR_TEXTE_BTN,
             font=("Courier", 24, "bold"), state="hidden"
         )
         self._attacher_clic(self._rect_moins, self._decrementer)
         self._attacher_clic(self._txt_moins,  self._decrementer)
 
-        # ---- Affichage de la valeur courante ----
+        # Affichage de la valeur courante
         x_affichage = x_moins + self.TAILLE_BTN + self.ESPACEMENT
         self._rect_affichage = canvas.create_rectangle(
             x_affichage, y_depart,
@@ -65,7 +65,7 @@ class SelecteurNombre:
             font=("Courier", 20, "bold"), state="hidden"
         )
 
-        # ---- Bouton + ----
+        # Bouton +
         x_plus = x_affichage + self.LARGEUR_AFFICHAGE + self.ESPACEMENT
         self._rect_plus = canvas.create_rectangle(
             x_plus, y_depart,

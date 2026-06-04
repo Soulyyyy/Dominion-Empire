@@ -33,14 +33,14 @@ class Jeu(tk.Frame):
     def __init__(self, master, map_type="imaginaire", map_image_path=None, nb_bots=25):
         super().__init__(master)
 
-        # --- Carte ---
+        # Carte
         self.map = Map(self, HAUTEUR_CARTE, LARGEUR_CARTE,
                        use_real_map=(map_type == "reelle"),
                        map_image_path=map_image_path)
         self.map.afficher_map(canvas_largeur=master.W,
                               canvas_hauteur=master.H - 62)
 
-        # --- Création des bots à partir des templates CSV ---
+        #  Création des bots à partir des templates CSV 
         templates = ChargeurBots().charger(nb_bots)
         self.bots = [
             Bot(index=i, nom=t["nom"], couleur=t["couleur"], strategie=t["strategie"])
@@ -49,10 +49,10 @@ class Jeu(tk.Frame):
         self.map.initialiser_pays(self.bots, rayon_depart=RAYON_DEPART)
         self.map.rafraichir_territoires()
 
-        # --- HUD (bandeau du bas) ---
+        #  HUD (bandeau du bas) 
         self.hud = Hud(self, self.map.largeur_canvas)
 
-        # --- Joueur (index attribué lors du clic de placement) ---
+        #  Joueur (index attribué lors du clic de placement) 
         self.joueur = Joueur(index=-1, nom="Vous", couleur=(127, 200, 127))
         self._surface_totale = int(np.count_nonzero(self.map.terrain_np))
 

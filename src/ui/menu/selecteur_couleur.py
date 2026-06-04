@@ -39,7 +39,7 @@ class SelecteurCouleur:
         x0 = cx - largeur_totale // 2
         y0 = cy - self.TAILLE_BTN // 2
 
-        # ---- Bouton ← ----
+        # Bouton
         self._rect_gauche = canvas.create_rectangle(
             x0, y0, x0 + self.TAILLE_BTN, y0 + self.TAILLE_BTN,
             fill=self.COULEUR_FOND, outline=self.COULEUR_BORD, width=2, state="hidden"
@@ -51,14 +51,14 @@ class SelecteurCouleur:
         self._attacher_clic(self._rect_gauche, self._precedent)
         self._attacher_clic(self._txt_gauche,  self._precedent)
 
-        # ---- Zone d'affichage de la couleur courante ----
+        # Zone d'affichage de la couleur courante
         xa = x0 + self.TAILLE_BTN + self.ESPACEMENT
         self._rect_couleur = canvas.create_rectangle(
             xa, y0, xa + self.LARGEUR_AFFICHAGE, y0 + self.TAILLE_BTN,
             fill=self.PALETTE[0][0], outline=self.COULEUR_BORD, width=2, state="hidden"
         )
 
-        # ---- Bouton → ----
+        #  Bouton
         xr = xa + self.LARGEUR_AFFICHAGE + self.ESPACEMENT
         self._rect_droite = canvas.create_rectangle(
             xr, y0, xr + self.TAILLE_BTN, y0 + self.TAILLE_BTN,
@@ -79,9 +79,7 @@ class SelecteurCouleur:
 
         canvas.after(delai_apparition_ms, self._afficher)
 
-    # ------------------------------------------------------------------
     # Propriétés publiques
-    # ------------------------------------------------------------------
 
     @property
     def couleur(self):
@@ -93,9 +91,7 @@ class SelecteurCouleur:
         """Nom français de la couleur sélectionnée."""
         return self.PALETTE[self._index][1]
 
-    # ------------------------------------------------------------------
     # Méthodes privées
-    # ------------------------------------------------------------------
 
     def _attacher_clic(self, item, commande):
         """Attache un clic gauche et le changement de curseur à un item canvas."""
