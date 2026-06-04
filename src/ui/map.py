@@ -252,13 +252,21 @@ class Map:
             if np.count_nonzero(masque) < MIN_CASES:
                 continue
             ys, xs = np.where(masque)
-            pop = int(p.population_totale) if hasattr(p, 'population_totale') else int(p.population)
+            pop = (
+                int(p.population_totale)
+                if hasattr(p, "population_totale")
+                else int(p.population)
+            )
             cap = int(p.capacite_population)
             fmt = lambda v: f"{v // 1000}K" if v >= 1000 else str(v)
-            depls = getattr(p, 'deploiements', [])
+            depls = getattr(p, "deploiements", [])
             suffixe = f" [{len(depls)}▶]" if depls else ""
             self._label_data.append(
-                (f"{p.nom}{suffixe}\n{fmt(pop)}/{fmt(cap)}", float(np.mean(ys)), float(np.mean(xs)))
+                (
+                    f"{p.nom}{suffixe}\n{fmt(pop)}/{fmt(cap)}",
+                    float(np.mean(ys)),
+                    float(np.mean(xs)),
+                )
             )
         self._repositionner_labels(create=True)
 
@@ -345,8 +353,7 @@ class Map:
             cy, cx = int(candidat[0]), int(candidat[1])
             # Rejeter si trop proche d'une position déjà choisie
             trop_proche = any(
-                abs(cy - py) + abs(cx - px) < distance_min
-                for py, px in positions
+                abs(cy - py) + abs(cx - px) < distance_min for py, px in positions
             )
             if not trop_proche:
                 positions.append((cy, cx))

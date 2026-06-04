@@ -67,8 +67,15 @@ class MoteurExpansion:
             on_conquete=on_conquete,
         )
 
-    def expansion_dirigee(self, cible_ligne, cible_colonne, vitesse,
-                          difficultes=None, populations=None, on_conquete=None):
+    def expansion_dirigee(
+        self,
+        cible_ligne,
+        cible_colonne,
+        vitesse,
+        difficultes=None,
+        populations=None,
+        on_conquete=None,
+    ):
         """S'étend en direction d'une case cible précise.
 
         Si la cible appartient à un ennemi, déclenche le mode invasion avec combat
@@ -87,7 +94,9 @@ class MoteurExpansion:
         Returns:
             True si la case cible a été conquise pendant ce tick, False sinon.
         """
-        proprietaire_actuel = int(self.tableau_proprietaires[cible_ligne, cible_colonne])
+        proprietaire_actuel = int(
+            self.tableau_proprietaires[cible_ligne, cible_colonne]
+        )
 
         # Si la cible nous appartient déjà, rien à faire
         if proprietaire_actuel == self.index_pays:
@@ -100,7 +109,9 @@ class MoteurExpansion:
             index_ennemi = -1
 
         # On mémorise si la cible nous appartenait avant ce tick (pour calculer le retour)
-        cible_etait_deja_a_nous = (self.tableau_proprietaires[cible_ligne, cible_colonne] == self.index_pays)
+        cible_etait_deja_a_nous = (
+            self.tableau_proprietaires[cible_ligne, cible_colonne] == self.index_pays
+        )
 
         self._executer_expansion(
             vitesse=vitesse,
@@ -113,14 +124,21 @@ class MoteurExpansion:
         )
 
         # Retourne True uniquement si la case vient d'être conquise ce tick
-        cible_conquise_ce_tick = (
-            not cible_etait_deja_a_nous
-            and bool(self.tableau_proprietaires[cible_ligne, cible_colonne] == self.index_pays)
+        cible_conquise_ce_tick = not cible_etait_deja_a_nous and bool(
+            self.tableau_proprietaires[cible_ligne, cible_colonne] == self.index_pays
         )
         return cible_conquise_ce_tick
 
-    def _executer_expansion(self, vitesse, cible_ligne, cible_colonne,
-                             index_ennemi, difficultes, populations, on_conquete):
+    def _executer_expansion(
+        self,
+        vitesse,
+        cible_ligne,
+        cible_colonne,
+        index_ennemi,
+        difficultes,
+        populations,
+        on_conquete,
+    ):
         """Logique centrale : calcule le front, les scores de priorité, puis conquiert les cases.
 
         Étapes :
@@ -139,7 +157,7 @@ class MoteurExpansion:
             on_conquete: Callback de conquête ou None.
         """
         # Masque booléen : True là où ce pays possède une case
-        territoire_du_pays = (self.tableau_proprietaires == self.index_pays)
+        territoire_du_pays = self.tableau_proprietaires == self.index_pays
 
         # Sans territoire, pas d'expansion possible
         if not np.any(territoire_du_pays):
@@ -149,14 +167,20 @@ class MoteurExpansion:
         if len(candidats) == 0:
             return
 
-        scores = self._calculer_scores(candidats, territoire_du_pays, cible_ligne, cible_colonne)
+        scores = self._calculer_scores(
+            candidats, territoire_du_pays, cible_ligne, cible_colonne
+        )
 
         # Pour l'absorption on utilise un front plus large : toutes les cases adjacentes,
         # quel que soit leur propriétaire. Cela permet d'absorber les petits artefacts
         # de pays tiers (ni neutre ni l'ennemi ciblé) qui se retrouvent enclavés.
-        candidats_absorption = self._calculer_front(territoire_du_pays, index_ennemi, inclure_tous_ennemis=True)
+        candidats_absorption = self._calculer_front(
+            territoire_du_pays, index_ennemi, inclure_tous_ennemis=True
+        )
         if len(candidats_absorption) > 0:
-            absorption_reussie = self._tenter_absorption(candidats_absorption, index_ennemi, populations, on_conquete)
+            absorption_reussie = self._tenter_absorption(
+                candidats_absorption, index_ennemi, populations, on_conquete
+            )
             if absorption_reussie:
                 return
 
@@ -165,11 +189,17 @@ class MoteurExpansion:
         candidats_tries = candidats[ordre_priorite]
 
         self._conquete_progressive(
-            candidats_tries, vitesse,
-            index_ennemi, populations, difficultes, on_conquete
+            candidats_tries,
+            vitesse,
+            index_ennemi,
+            populations,
+            difficultes,
+            on_conquete,
         )
 
-    def _calculer_front(self, territoire_du_pays, index_ennemi, inclure_tous_ennemis=False):
+    def _calculer_front(
+        self, territoire_du_pays, index_ennemi, inclure_tous_ennemis=False
+    ):
         """Trouve toutes les cases que ce pays pourrait conquérir ce tick.
 
         Une case est "sur le front" si :
@@ -208,20 +238,22 @@ class MoteurExpansion:
         # Filtre les cases selon leur propriétaire
         if inclure_tous_ennemis:
             # Pour l'absorption : toutes les cases non-nous (neutre ou n'importe quel ennemi)
-            cases_valides = (self.tableau_proprietaires != self.index_pays)
+            cases_valides = self.tableau_proprietaires != self.index_pays
         elif index_ennemi >= 0:
             # En mode invasion : on cible le neutre ET les cases de l'ennemi spécifique
-            cases_valides = (
-                (self.tableau_proprietaires == -1) | (self.tableau_proprietaires == index_ennemi)
+            cases_valides = (self.tableau_proprietaires == -1) | (
+                self.tableau_proprietaires == index_ennemi
             )
         else:
             # En mode neutre : on cible uniquement les cases sans propriétaire
-            cases_valides = (self.tableau_proprietaires == -1)
+            cases_valides = self.tableau_proprietaires == -1
 
         masque_candidats = cases_adjacentes & cases_valides & (self.tableau_terrain > 0)
         return np.argwhere(masque_candidats)
 
-    def _calculer_scores(self, candidats, territoire_du_pays, cible_ligne, cible_colonne):
+    def _calculer_scores(
+        self, candidats, territoire_du_pays, cible_ligne, cible_colonne
+    ):
         """Attribue un score à chaque case candidate pour l'ordre de conquête.
 
         Score faible = priorité haute (sera conquise en premier).
@@ -240,7 +272,9 @@ class MoteurExpansion:
         colonnes_candidates = candidats[:, 1]
 
         # Compte les voisins alliés (sur 8 directions) pour chaque case candidate
-        compte_voisins_amis = self._compter_voisins_amis(lignes_candidates, colonnes_candidates)
+        compte_voisins_amis = self._compter_voisins_amis(
+            lignes_candidates, colonnes_candidates
+        )
 
         # Le bruit aléatoire est la composante dominante : il rend les frontières organiques
         # et irrégulières. Sans lui, l'expansion formerait un carré parfait.
@@ -275,23 +309,33 @@ class MoteurExpansion:
 
         # Les 8 directions : 4 cardinales (haut/bas/gauche/droite) + 4 diagonales
         directions_8 = [
-            (-1, 0), (1, 0), (0, -1), (0, 1),
-            (-1, -1), (-1, 1), (1, -1), (1, 1),
+            (-1, 0),
+            (1, 0),
+            (0, -1),
+            (0, 1),
+            (-1, -1),
+            (-1, 1),
+            (1, -1),
+            (1, 1),
         ]
 
         for delta_ligne, delta_colonne in directions_8:
             # np.clip : empêche de sortir des limites de la grille (évite les erreurs d'index)
             lignes_voisins = np.clip(lignes_candidates + delta_ligne, 0, hauteur - 1)
-            colonnes_voisins = np.clip(colonnes_candidates + delta_colonne, 0, largeur - 1)
+            colonnes_voisins = np.clip(
+                colonnes_candidates + delta_colonne, 0, largeur - 1
+            )
             est_voisin_ami = (
-                self.tableau_proprietaires[lignes_voisins, colonnes_voisins] == self.index_pays
+                self.tableau_proprietaires[lignes_voisins, colonnes_voisins]
+                == self.index_pays
             )
             compte_voisins_amis += est_voisin_ami.astype(np.int32)
 
         return compte_voisins_amis
 
-    def _appliquer_biais_directionnel(self, scores, candidats, territoire_du_pays,
-                                      cible_ligne, cible_colonne):
+    def _appliquer_biais_directionnel(
+        self, scores, candidats, territoire_du_pays, cible_ligne, cible_colonne
+    ):
         """Pénalise les cases candidates qui se trouvent dans la mauvaise direction.
 
         On calcule la direction allant du centre de notre territoire vers la cible,
@@ -319,14 +363,18 @@ class MoteurExpansion:
         # Vecteur unitaire allant de notre centre vers la cible
         delta_vers_cible_ligne = cible_ligne - centre_territoire_ligne
         delta_vers_cible_colonne = cible_colonne - centre_territoire_colonne
-        norme_direction = max(1e-9, np.hypot(delta_vers_cible_ligne, delta_vers_cible_colonne))
+        norme_direction = max(
+            1e-9, np.hypot(delta_vers_cible_ligne, delta_vers_cible_colonne)
+        )
         direction_ligne = delta_vers_cible_ligne / norme_direction
         direction_colonne = delta_vers_cible_colonne / norme_direction
 
         # Vecteur allant de notre centre vers chaque case candidate
         vecteur_vers_candidat_ligne = lignes_candidates - centre_territoire_ligne
         vecteur_vers_candidat_colonne = colonnes_candidates - centre_territoire_colonne
-        distance_candidat_au_centre = np.hypot(vecteur_vers_candidat_ligne, vecteur_vers_candidat_colonne)
+        distance_candidat_au_centre = np.hypot(
+            vecteur_vers_candidat_ligne, vecteur_vers_candidat_colonne
+        )
 
         # Évite la division par zéro (cas où la case est exactement sur notre centre)
         distance_candidat_au_centre = np.where(
@@ -396,7 +444,9 @@ class MoteurExpansion:
 
                 if cellule in cases_visitees:
                     continue
-                if not (0 <= ligne_courante < hauteur and 0 <= colonne_courante < largeur):
+                if not (
+                    0 <= ligne_courante < hauteur and 0 <= colonne_courante < largeur
+                ):
                     continue
 
                 proprietaire_courant = int(
@@ -419,7 +469,9 @@ class MoteurExpansion:
                     break
 
                 for delta_ligne, delta_colonne in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
-                    pile_exploration.append((ligne_courante + delta_ligne, colonne_courante + delta_colonne))
+                    pile_exploration.append(
+                        (ligne_courante + delta_ligne, colonne_courante + delta_colonne)
+                    )
 
             cellules_deja_explorees |= cases_visitees
 
@@ -440,8 +492,15 @@ class MoteurExpansion:
 
         return False
 
-    def _conquete_progressive(self, candidats_tries, vitesse, index_ennemi,
-                               populations, difficultes, on_conquete):
+    def _conquete_progressive(
+        self,
+        candidats_tries,
+        vitesse,
+        index_ennemi,
+        populations,
+        difficultes,
+        on_conquete,
+    ):
         """Conquiert les cases dans l'ordre de priorité en respectant un budget de vitesse.
 
         Le budget représente le nombre de cases conquises ce tick. Il augmente avec la
@@ -461,7 +520,9 @@ class MoteurExpansion:
 
         # Facteur d'échelle selon la population : racine carrée pour une courbe concave
         if populations is not None:
-            population_actuelle = max(POPULATION_REFERENCE, float(populations[self.index_pays]))
+            population_actuelle = max(
+                POPULATION_REFERENCE, float(populations[self.index_pays])
+            )
             facteur_echelle = math.sqrt(population_actuelle / POPULATION_REFERENCE)
         else:
             facteur_echelle = 1.0
@@ -475,13 +536,15 @@ class MoteurExpansion:
 
             ligne_case = int(case[0])
             colonne_case = int(case[1])
-            proprietaire_actuel = int(self.tableau_proprietaires[ligne_case, colonne_case])
+            proprietaire_actuel = int(
+                self.tableau_proprietaires[ligne_case, colonne_case]
+            )
 
             # La case peut avoir été conquise plus tôt dans ce même tick
             if proprietaire_actuel == self.index_pays:
                 continue
 
-            est_case_ennemie = (index_ennemi >= 0 and proprietaire_actuel == index_ennemi)
+            est_case_ennemie = index_ennemi >= 0 and proprietaire_actuel == index_ennemi
 
             if est_case_ennemie and populations is not None:
                 cout, peut_continuer = self._resoudre_combat(
@@ -526,7 +589,9 @@ class MoteurExpansion:
 
         # Ratio de force : 1.0 = équilibré, 2.0 = défenseur 2x plus fort, etc.
         # Clampage entre 0.2 et 2.5 pour éviter les calculs aberrants
-        ratio_force = max(0.2, min(2.5, troupes_defenseur / max(1.0, troupes_attaquant)))
+        ratio_force = max(
+            0.2, min(2.5, troupes_defenseur / max(1.0, troupes_attaquant))
+        )
 
         # Pertes pour chacun : fort défenseur → lourdes pertes attaquant / légères pertes défenseur
         pertes_attaquant = ratio_force * 12.0
@@ -535,14 +600,20 @@ class MoteurExpansion:
         if populations[self.index_pays] - pertes_attaquant < 1.0:
             return 0.0, False
 
-        populations[self.index_pays] = max(0.0, populations[self.index_pays] - pertes_attaquant)
-        populations[index_ennemi] = max(0.0, populations[index_ennemi] - pertes_defenseur)
+        populations[self.index_pays] = max(
+            0.0, populations[self.index_pays] - pertes_attaquant
+        )
+        populations[index_ennemi] = max(
+            0.0, populations[index_ennemi] - pertes_defenseur
+        )
 
         # Le coût de budget est proportionnel au ratio : ennemi fort = case plus chère à prendre
         cout_budget = max(0.3, min(1.5, ratio_force))
         return cout_budget, True
 
-    def _resoudre_colonisation(self, ligne_case, colonne_case, populations, difficultes):
+    def _resoudre_colonisation(
+        self, ligne_case, colonne_case, populations, difficultes
+    ):
         """Calcule le coût de conquête d'une case neutre et consomme les troupes correspondantes.
 
         Coloniser une case neutre "dépense" des troupes (on y installe une garnison).

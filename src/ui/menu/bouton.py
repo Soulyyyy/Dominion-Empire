@@ -4,8 +4,20 @@ from PIL import Image, ImageDraw, ImageFont, ImageTk
 class Bouton:
     """Bouton cliquable affiché sur un canvas Tkinter, avec image de fond et texte centré."""
 
-    def __init__(self, canvas, position_x, position_y, texte, commande,
-                 image=None, w=None, h=None, text_dx=0, text_dy=0, text_color=(255, 255, 255)):
+    def __init__(
+        self,
+        canvas,
+        position_x,
+        position_y,
+        texte,
+        commande,
+        image,
+        w,
+        h=None,
+        text_dx=0,
+        text_dy=0,
+        text_color=(255, 255, 255),
+    ):
         """
         Args:
             canvas     : le canvas tkinter sur lequel dessiner le bouton
@@ -27,9 +39,13 @@ class Bouton:
         self.texte = texte
 
         # Si la couleur est donnée en hexadécimal (#RRGGBB), on la convertit en tuple RGB
-        if isinstance(text_color, str) and text_color.startswith('#'):
-            chaine_hex = text_color.lstrip('#')
-            self.text_color = (int(chaine_hex[0:2], 16), int(chaine_hex[2:4], 16), int(chaine_hex[4:6], 16))
+        if isinstance(text_color, str) and text_color.startswith("#"):
+            chaine_hex = text_color.lstrip("#")
+            self.text_color = (
+                int(chaine_hex[0:2], 16),
+                int(chaine_hex[2:4], 16),
+                int(chaine_hex[4:6], 16),
+            )
         else:
             self.text_color = text_color
 
@@ -59,13 +75,21 @@ class Bouton:
         # On crée une image transparente pour occuper la place avant le premier appel à appliquer_alpha
         image_vide = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         self.img_tk = ImageTk.PhotoImage(image_vide)
-        self.img_id = canvas.create_image(position_x, position_y, anchor="nw", image=self.img_tk)
+        self.img_id = canvas.create_image(
+            position_x, position_y, anchor="nw", image=self.img_tk
+        )
 
         # La hitbox est un rectangle invisible qui reçoit les clics et change le curseur
-        self.hitbox_id = canvas.create_rectangle(position_x, position_y, position_x + w, position_y + h, fill='', outline='')
-        canvas.tag_bind(self.hitbox_id, '<Button-1>', commande)
-        canvas.tag_bind(self.hitbox_id, '<Enter>', lambda evenement: canvas.config(cursor='hand2'))
-        canvas.tag_bind(self.hitbox_id, '<Leave>', lambda evenement: canvas.config(cursor=''))
+        self.hitbox_id = canvas.create_rectangle(
+            position_x, position_y, position_x + w, position_y + h, fill="", outline=""
+        )
+        canvas.tag_bind(self.hitbox_id, "<Button-1>", commande)
+        canvas.tag_bind(
+            self.hitbox_id, "<Enter>", lambda evenement: canvas.config(cursor="hand2")
+        )
+        canvas.tag_bind(
+            self.hitbox_id, "<Leave>", lambda evenement: canvas.config(cursor="")
+        )
 
         # On démarre complètement transparent (opacite=0)
         self.appliquer_alpha(0)
@@ -75,7 +99,13 @@ class Bouton:
         # On arrondit le décalage pour éviter les positions à virgule (pixels fractionnaires)
         position_x_avec_sway = self.x + round(decalage_x)
         self.canvas.coords(self.img_id, position_x_avec_sway, self.y)
-        self.canvas.coords(self.hitbox_id, position_x_avec_sway, self.y, position_x_avec_sway + self.w, self.y + self.h)
+        self.canvas.coords(
+            self.hitbox_id,
+            position_x_avec_sway,
+            self.y,
+            position_x_avec_sway + self.w,
+            self.y + self.h,
+        )
 
     def appliquer_alpha(self, opacite):
         """Redessine le bouton avec l'opacité donnée (0 = invisible, 255 = opaque)."""
@@ -83,7 +113,9 @@ class Bouton:
             # On copie l'image pour ne pas modifier l'originale stockée en mémoire
             image_rendue = self.bg_image.copy()
             # On multiplie chaque pixel du canal alpha par (opacite / 255)
-            image_rendue.putalpha(image_rendue.split()[3].point(lambda p: p * opacite // 255))
+            image_rendue.putalpha(
+                image_rendue.split()[3].point(lambda p: p * opacite // 255)
+            )
         else:
             image_rendue = Image.new("RGBA", (self.w, self.h), (240, 240, 240, opacite))
         crayon = ImageDraw.Draw(image_rendue)
@@ -93,10 +125,13 @@ class Bouton:
         hauteur_texte = boite_englobante[3] - boite_englobante[1]
         # On ajoute l'opacité à la couleur du texte (même transparence que le bouton)
         crayon.text(
-            ((self.w - largeur_texte) // 2 + self.text_dx, (self.h - hauteur_texte) // 2 + self.text_dy),
+            (
+                (self.w - largeur_texte) // 2 + self.text_dx,
+                (self.h - hauteur_texte) // 2 + self.text_dy,
+            ),
             self.texte,
-            fill=self.text_color + (opacite,),
-            font=self.font
+            fill=(*self.text_color, opacite),
+            font=self.font,
         )
         self.img_tk = ImageTk.PhotoImage(image_rendue)
         self.canvas.itemconfig(self.img_id, image=self.img_tk)

@@ -24,13 +24,20 @@ class Logo:
         # On charge et réduit le logo (facteur 1.25 = on divise par 1.25, donc ~80% de la taille originale)
         self.logo = Image.open("./assets/img/mainlogo.png").convert("RGBA")
         facteur_reduction = 1.25
-        self.logo = self.logo.resize((int(self.logo.width // facteur_reduction), int(self.logo.height // facteur_reduction)))
+        self.logo = self.logo.resize(
+            (
+                int(self.logo.width // facteur_reduction),
+                int(self.logo.height // facteur_reduction),
+            )
+        )
 
         # On crée une image vide pour occuper la place avant le premier appel à appliquer_alpha
         image_vide = Image.new("RGBA", self.logo.size, (0, 0, 0, 0))
         self.logo_tk = ImageTk.PhotoImage(image_vide)
         # anchor="n" = le point d'ancrage est en haut au centre de l'image
-        self.logo_id = self.canvas.create_image(position_x, position_y, anchor="n", image=self.logo_tk)
+        self.logo_id = self.canvas.create_image(
+            position_x, position_y, anchor="n", image=self.logo_tk
+        )
 
         # Le flottement démarre 1 seconde après pour laisser le temps au fade-in de finir
         self.canvas.after(1000, self.hover)
@@ -41,7 +48,9 @@ class Logo:
         self.angle_flottement += 0.15
         # sin() donne une valeur entre -1 et 1, multipliée par l'amplitude pour obtenir les pixels
         decalage_vertical = self.amplitude_flottement * math.sin(self.angle_flottement)
-        self.canvas.coords(self.logo_id, self.position_x, self.y_repos + decalage_vertical)
+        self.canvas.coords(
+            self.logo_id, self.position_x, self.y_repos + decalage_vertical
+        )
         self.canvas.after(100, self.hover)
 
     def appliquer_alpha(self, opacite):

@@ -164,7 +164,7 @@ class MenuChoixMap(tk.Frame):
 
     def dessiner_textes(self):
         """Dessine le titre, le label du sélecteur et la note sur la carte réelle."""
-        #Déclaration de polices
+        # Déclaration de polices
         police_titre = ImageFont.truetype("./assets/fonts/press_start.ttf", 22)
         police_label = ImageFont.truetype("./assets/fonts/press_start.ttf", 11)
         police_note = ImageFont.truetype("./assets/fonts/press_start.ttf", 9)
@@ -176,12 +176,12 @@ class MenuChoixMap(tk.Frame):
             boite_englobante = dessin_temporaire.textbbox((0, 0), texte, font=police)
             largeur_texte = boite_englobante[2] - boite_englobante[0]
             hauteur_texte = boite_englobante[3] - boite_englobante[1]
-            
+
             # On ajoute 6 pixels de marge pour que le texte ne soit pas trop serré
             image_texte = Image.new(
                 "RGBA", (int(largeur_texte) + 6, int(hauteur_texte) + 6), (0, 0, 0, 0)
             )
-            
+
             ImageDraw.Draw(image_texte).text((3, 3), texte, fill=couleur, font=police)
             return ImageTk.PhotoImage(image_texte)
 

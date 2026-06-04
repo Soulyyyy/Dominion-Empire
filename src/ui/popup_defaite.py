@@ -35,32 +35,44 @@ class PopupDefaite:
 
         # Fond semi-transparent
         self._overlay = canvas.create_rectangle(
-            0, 0, canvas_largeur, canvas_hauteur,
-            fill="#000000", stipple="gray50", outline=""
+            0,
+            0,
+            canvas_largeur,
+            canvas_hauteur,
+            fill="#000000",
+            stipple="gray50",
+            outline="",
         )
 
         # Boîte principale
         self._boite = canvas.create_rectangle(
-            x0, y0, x1, y1,
-            fill=self.COULEUR_FOND, outline=self.COULEUR_BORDURE, width=3
+            x0,
+            y0,
+            x1,
+            y1,
+            fill=self.COULEUR_FOND,
+            outline=self.COULEUR_BORDURE,
+            width=3,
         )
 
         # Titre
         self._titre = canvas.create_text(
-            cx, y0 + 45,
+            cx,
+            y0 + 45,
             text="DÉFAITE",
             fill=self.COULEUR_TITRE,
             font=("Courier", 28, "bold"),
-            anchor="center"
+            anchor="center",
         )
 
         # Sous-titre
         self._sous_titre = canvas.create_text(
-            cx, y0 + 90,
+            cx,
+            y0 + 90,
             text="Vous avez perdu tous vos territoires.",
             fill=self.COULEUR_TEXTE,
             font=("Courier", 12),
-            anchor="center"
+            anchor="center",
         )
 
         # Bouton « Retour au menu »
@@ -69,25 +81,39 @@ class PopupDefaite:
         by0 = y0 + 130
         by1 = y0 + 175
         self._btn_rect = canvas.create_rectangle(
-            bx0, by0, bx1, by1,
-            fill=self.COULEUR_BOUTON_BG, outline=self.COULEUR_BORDURE, width=2
+            bx0,
+            by0,
+            bx1,
+            by1,
+            fill=self.COULEUR_BOUTON_BG,
+            outline=self.COULEUR_BORDURE,
+            width=2,
         )
         self._btn_texte = canvas.create_text(
-            cx, (by0 + by1) // 2,
+            cx,
+            (by0 + by1) // 2,
             text="Retour au menu",
             fill=self.COULEUR_BOUTON_TEXTE,
             font=("Courier", 13, "bold"),
-            anchor="center"
+            anchor="center",
         )
 
         # Interactions bouton
         for item in (self._btn_rect, self._btn_texte):
-            canvas.tag_bind(item, "<Enter>",
-                            lambda e: canvas.itemconfig(self._btn_rect,
-                                                        fill=self.COULEUR_BOUTON_HOVER))
-            canvas.tag_bind(item, "<Leave>",
-                            lambda e: canvas.itemconfig(self._btn_rect,
-                                                        fill=self.COULEUR_BOUTON_BG))
+            canvas.tag_bind(
+                item,
+                "<Enter>",
+                lambda e: canvas.itemconfig(
+                    self._btn_rect, fill=self.COULEUR_BOUTON_HOVER
+                ),
+            )
+            canvas.tag_bind(
+                item,
+                "<Leave>",
+                lambda e: canvas.itemconfig(
+                    self._btn_rect, fill=self.COULEUR_BOUTON_BG
+                ),
+            )
             canvas.tag_bind(item, "<Button-1>", self._clic_retour)
 
     def _clic_retour(self, event=None):
@@ -96,6 +122,12 @@ class PopupDefaite:
 
     def detruire(self):
         """Supprime tous les éléments canvas du popup."""
-        for item in (self._overlay, self._boite, self._titre,
-                     self._sous_titre, self._btn_rect, self._btn_texte):
+        for item in (
+            self._overlay,
+            self._boite,
+            self._titre,
+            self._sous_titre,
+            self._btn_rect,
+            self._btn_texte,
+        ):
             self._canvas.delete(item)

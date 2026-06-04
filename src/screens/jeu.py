@@ -34,13 +34,16 @@ class Jeu(tk.Frame):
         super().__init__(master)
 
         # Carte
-        self.map = Map(self, HAUTEUR_CARTE, LARGEUR_CARTE,
-                       use_real_map=(map_type == "reelle"),
-                       map_image_path=map_image_path)
-        self.map.afficher_map(canvas_largeur=master.W,
-                              canvas_hauteur=master.H - 62)
+        self.map = Map(
+            self,
+            HAUTEUR_CARTE,
+            LARGEUR_CARTE,
+            use_real_map=(map_type == "reelle"),
+            map_image_path=map_image_path,
+        )
+        self.map.afficher_map(canvas_largeur=master.W, canvas_hauteur=master.H - 62)
 
-        #  Création des bots à partir des templates CSV 
+        #  Création des bots à partir des templates CSV
         templates = ChargeurBots().charger(nb_bots)
         self.bots = [
             Bot(index=i, nom=t["nom"], couleur=t["couleur"], strategie=t["strategie"])
@@ -49,10 +52,10 @@ class Jeu(tk.Frame):
         self.map.initialiser_pays(self.bots, rayon_depart=RAYON_DEPART)
         self.map.rafraichir_territoires()
 
-        #  HUD (bandeau du bas) 
+        #  HUD (bandeau du bas)
         self.hud = Hud(self, self.map.largeur_canvas)
 
-        #  Joueur (index attribué lors du clic de placement) 
+        #  Joueur (index attribué lors du clic de placement)
         self.joueur = Joueur(index=-1, nom="Vous", couleur=(127, 200, 127))
         self._surface_totale = int(np.count_nonzero(self.map.terrain_np))
 
@@ -63,12 +66,17 @@ class Jeu(tk.Frame):
         """Bandeau d'instruction pendant le placement."""
         c = self.map.canvas
         w, h = self.map.largeur_canvas, self.map.hauteur_canvas
-        self._inv_rect = c.create_rectangle(0, h - 50, w, h,
-                                            fill="#0d1117", outline="#a08855", width=2)
-        self._inv_texte = c.create_text(w // 2, h - 25,
-                                        text="Cliquez sur la carte pour choisir votre départ",
-                                        fill="#f0e2b7", font=("Courier", 13, "bold"),
-                                        anchor="center")
+        self._inv_rect = c.create_rectangle(
+            0, h - 50, w, h, fill="#0d1117", outline="#a08855", width=2
+        )
+        self._inv_texte = c.create_text(
+            w // 2,
+            h - 25,
+            text="Cliquez sur la carte pour choisir votre départ",
+            fill="#f0e2b7",
+            font=("Courier", 13, "bold"),
+            anchor="center",
+        )
 
     @property
     def pays(self):
@@ -92,9 +100,9 @@ class Jeu(tk.Frame):
         self.map.activer_mode_conquete(self._on_clic_conquete)
         self._joueur_actif = False
         self._game_over = False
-        self.after(INTERVALLE_RENDU_MS,      self._boucle_rendu)
+        self.after(INTERVALLE_RENDU_MS, self._boucle_rendu)
         self.after(INTERVALLE_POPULATION_MS, self._boucle_population)
-        self.after(INTERVALLE_BOTS_MS,       self._boucle_tous_les_bots)
+        self.after(INTERVALLE_BOTS_MS, self._boucle_tous_les_bots)
 
     def _boucle_rendu(self):
         self.map._redessiner()
@@ -106,8 +114,12 @@ class Jeu(tk.Frame):
             if bot.cible is None:
                 bot.choisir_cible(self.map.proprietaire, self.map.terrain_np)
             if bot.cible is not None:
-                bot.faire_tick(self.map.proprietaire, self.map.terrain_np,
-                               self.pays, self.map.peindre_case)
+                bot.faire_tick(
+                    self.map.proprietaire,
+                    self.map.terrain_np,
+                    self.pays,
+                    self.map.peindre_case,
+                )
         self.after(INTERVALLE_BOTS_MS, self._boucle_tous_les_bots)
 
     def _on_clic_conquete(self, cy, cx):
@@ -120,8 +132,7 @@ class Jeu(tk.Frame):
     def _boucle_joueur(self):
         """Avance tous les déploiements actifs du joueur et se reprogramme."""
         tous_finis = self.joueur.faire_tick(
-            self.map.proprietaire, self.map.terrain_np,
-            self.pays, self.map.peindre_case
+            self.map.proprietaire, self.map.terrain_np, self.pays, self.map.peindre_case
         )
         if tous_finis:
             self._joueur_actif = False
@@ -156,9 +167,8 @@ class Jeu(tk.Frame):
             self.map.canvas,
             self.map.largeur_canvas,
             self.map.hauteur_canvas,
-            on_retour_menu=self._retour_menu
+            on_retour_menu=self._retour_menu,
         )
 
     def _retour_menu(self):
         self.master.changer_ecran("menu")
-

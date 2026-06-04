@@ -32,7 +32,7 @@ class ChoisisseurCible:
             Tuple (ligne, colonne) de la case cible, ou None si aucune case accessible.
         """
         hauteur, largeur = tableau_terrain.shape
-        masque_territoire_bot = (tableau_proprietaires == index_bot)
+        masque_territoire_bot = tableau_proprietaires == index_bot
 
         if not np.any(masque_territoire_bot):
             return None
@@ -40,17 +40,21 @@ class ChoisisseurCible:
         # Calcul des cases adjacentes au territoire du bot
         cases_adjacentes = np.zeros((hauteur, largeur), dtype=bool)
         cases_adjacentes[:-1, :] |= masque_territoire_bot[1:, :]
-        cases_adjacentes[1:, :]  |= masque_territoire_bot[:-1, :]
+        cases_adjacentes[1:, :] |= masque_territoire_bot[:-1, :]
         cases_adjacentes[:, :-1] |= masque_territoire_bot[:, 1:]
-        cases_adjacentes[:, 1:]  |= masque_territoire_bot[:, :-1]
+        cases_adjacentes[:, 1:] |= masque_territoire_bot[:, :-1]
 
         # On ne s'intéresse qu'aux cases qui ne nous appartiennent pas et qui sont sur de la terre
         cases_adjacentes &= ~masque_territoire_bot & (tableau_terrain > 0)
 
         # Priorité 1 : case neutre adjacente
-        cases_neutres_adjacentes = np.argwhere(cases_adjacentes & (tableau_proprietaires == -1))
+        cases_neutres_adjacentes = np.argwhere(
+            cases_adjacentes & (tableau_proprietaires == -1)
+        )
         if len(cases_neutres_adjacentes) > 0:
-            case_choisie = cases_neutres_adjacentes[random.randint(0, len(cases_neutres_adjacentes) - 1)]
+            case_choisie = cases_neutres_adjacentes[
+                random.randint(0, len(cases_neutres_adjacentes) - 1)
+            ]
             return int(case_choisie[0]), int(case_choisie[1])
 
         # Priorité 2 : case ennemie adjacente (n'importe quel ennemi)
@@ -60,8 +64,9 @@ class ChoisisseurCible:
             & (tableau_proprietaires != index_bot)
         )
         if len(cases_ennemies_adjacentes) > 0:
-            case_choisie = cases_ennemies_adjacentes[random.randint(0, len(cases_ennemies_adjacentes) - 1)]
+            case_choisie = cases_ennemies_adjacentes[
+                random.randint(0, len(cases_ennemies_adjacentes) - 1)
+            ]
             return int(case_choisie[0]), int(case_choisie[1])
 
         return None
-

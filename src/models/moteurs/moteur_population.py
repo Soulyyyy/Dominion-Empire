@@ -79,4 +79,6 @@ class MoteurPopulation:
             tableau_surfaces: Tableau numpy des surfaces (nombre de cases par pays).
         """
         for index_pays in range(self.nb_pays):
-            self.populations[index_pays] += tableau_surfaces[index_pays] * GAIN_PAR_CASE_PAR_SECONDE
+            self.populations[index_pays] += (
+                tableau_surfaces[index_pays] * GAIN_PAR_CASE_PAR_SECONDE
+            )

@@ -40,13 +40,12 @@ class MenuPrincipal(tk.Frame):
 
         self.initialiser_boutons(width, height, cliquer_jouer, cliquer_credits)
         self.gestionnaire_corde()
-        
 
     def initialiser_boutons(self, width, height, cliquer_jouer, cliquer_credits):
         """Crée les boutons Jouer et Crédits avec leurs animations de fondu."""
         unit_y = height / 800
         centre_x = width // 2 - 150  # 150 = moitié de la largeur du bouton (300)
-        
+
         self.bouton_jouer = Bouton(
             self.canvas,
             centre_x,
@@ -74,10 +73,10 @@ class MenuPrincipal(tk.Frame):
         # Les boutons apparaissent avec un délai d'une seconde après le lancement
         FadeIn(self.canvas, self.bouton_jouer.appliquer_alpha, delai_ms=1000)
         FadeIn(self.canvas, self.bouton_credits.appliquer_alpha, delai_ms=1000)
-        
 
     def gestionnaire_corde(self):
         """Crée les cordes décoratives et lance l'animation de balancement."""
+
         def creer_corde(ancrage_x, extremite_x, extremite_y):
             """Crée une corde qui pend de (ancrage_x, 0) jusqu'à (extremite_x, extremite_y).
 

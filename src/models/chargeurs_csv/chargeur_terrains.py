@@ -16,12 +16,8 @@ import os
 
 import numpy as np
 
-
 CHEMIN_CSV_TERRAINS = os.path.join(
-    os.path.dirname(__file__),
-    "../..",
-    "data",
-    "terrains.csv"
+    os.path.dirname(__file__), "../..", "data", "terrains.csv"
 )
 
 

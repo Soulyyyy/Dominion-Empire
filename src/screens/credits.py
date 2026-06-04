@@ -7,7 +7,7 @@ class Credits(tk.Frame):
 
     def __init__(self, parent):
         """Args:
-            parent : fenêtre parente (App)
+        parent : fenêtre parente (App)
         """
         super().__init__(parent)
         W, H = parent.W, parent.H

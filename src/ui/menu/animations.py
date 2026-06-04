@@ -1,5 +1,6 @@
 import math
 
+
 class FadeIn:
     """Animation qui fait apparaître un élément progressivement (de transparent à opaque).
 
@@ -7,7 +8,9 @@ class FadeIn:
     qui augmente de 0 à 255.
     """
 
-    def __init__(self, canvas, fonction_alpha, pas_alpha=5, intervalle_ms=30, delai_ms=1000):
+    def __init__(
+        self, canvas, fonction_alpha, pas_alpha=5, intervalle_ms=30, delai_ms=1000
+    ):
         """
         Args:
             canvas        : widget tkinter sur lequel programmer les rappels (canvas.after)
@@ -43,7 +46,15 @@ class Sway:
     Elle appelle une fonction à chaque tick avec le décalage horizontal calculé.
     """
 
-    def __init__(self, canvas, fonction_sway, amplitude=6, vitesse=0.03, intervalle_ms=30, phase=0.0):
+    def __init__(
+        self,
+        canvas,
+        fonction_sway,
+        amplitude=6,
+        vitesse=0.03,
+        intervalle_ms=30,
+        phase=0.0,
+    ):
         """
         Args:
             canvas        : widget tkinter sur lequel programmer les rappels

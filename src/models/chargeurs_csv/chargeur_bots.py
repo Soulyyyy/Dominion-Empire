@@ -8,13 +8,7 @@ que souhaité, en réutilisant les modèles en boucle si besoin.
 import csv
 import os
 
-
-CHEMIN_CSV_BOTS = os.path.join(
-    os.path.dirname(__file__),
-    "../..",
-    "data",
-    "bots.csv"
-)
+CHEMIN_CSV_BOTS = os.path.join(os.path.dirname(__file__), "../..", "data", "bots.csv")
 
 
 class ChargeurBots:

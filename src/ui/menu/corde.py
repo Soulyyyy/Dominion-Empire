@@ -11,19 +11,23 @@ class Corde:
     # Chaque couche est une ligne plus ou moins large avec une couleur différente,
     # superposées pour simuler un gradient (du plus sombre au plus clair)
     COUCHES_GRADIENT = [
-        ("#000000", +4),   # couche la plus épaisse et la plus sombre (ombre)
-        ("#2E1A0E", +2),   # brun très foncé
-        ("#7A3B1E",  0),   # brun moyen (couleur de base)
-        ("#B5651D", -2),   # brun clair
-        ("#D4956A", -4),   # reflet le plus clair (highlight)
+        ("#000000", +4),  # couche la plus épaisse et la plus sombre (ombre)
+        ("#2E1A0E", +2),  # brun très foncé
+        ("#7A3B1E", 0),  # brun moyen (couleur de base)
+        ("#B5651D", -2),  # brun clair
+        ("#D4956A", -4),  # reflet le plus clair (highlight)
     ]
 
-    COULEUR_RAYURE = "#1A0A04"   # couleur des rayures diagonales tressées
-    PAS_RAYURE = 3               # on place une rayure tous les 3 points de la courbe
-    EPAISSEUR_RAYURE = 2         # épaisseur de chaque rayure en pixels
-    INCLINAISON_RAYURE = 0.55    # facteur d'inclinaison des rayures par rapport à la tangente
+    COULEUR_RAYURE = "#1A0A04"  # couleur des rayures diagonales tressées
+    PAS_RAYURE = 3  # on place une rayure tous les 3 points de la courbe
+    EPAISSEUR_RAYURE = 2  # épaisseur de chaque rayure en pixels
+    INCLINAISON_RAYURE = (
+        0.55  # facteur d'inclinaison des rayures par rapport à la tangente
+    )
 
-    def __init__(self, canvas, ancrage_x, bx_repos, by_repos, longueur, nb_points=50, epaisseur=5):
+    def __init__(
+        self, canvas, ancrage_x, bx_repos, by_repos, longueur, nb_points=50, epaisseur=5
+    ):
         """
         Args:
             canvas    : le canvas tkinter sur lequel dessiner la corde
@@ -49,20 +53,48 @@ class Corde:
         self.couches_fond = []
         for couleur, delta_epaisseur in self.COUCHES_GRADIENT[:4]:
             epaisseur_couche = max(1, epaisseur + delta_epaisseur)
-            identifiant_ligne = canvas.create_line(0, 0, 1, 1, fill=couleur, width=epaisseur_couche, smooth=True, capstyle='round', joinstyle='round')
+            identifiant_ligne = canvas.create_line(
+                0,
+                0,
+                1,
+                1,
+                fill=couleur,
+                width=epaisseur_couche,
+                smooth=True,
+                capstyle="round",
+                joinstyle="round",
+            )
             self.couches_fond.append(identifiant_ligne)
 
         # On crée les lignes de rayures diagonales (effet tressé)
         nombre_rayures = nb_points // self.PAS_RAYURE
         self.rayures = []
         for _ in range(nombre_rayures):
-            identifiant_rayure = canvas.create_line(0, 0, 1, 1, fill=self.COULEUR_RAYURE, width=self.EPAISSEUR_RAYURE, capstyle='round')
+            identifiant_rayure = canvas.create_line(
+                0,
+                0,
+                1,
+                1,
+                fill=self.COULEUR_RAYURE,
+                width=self.EPAISSEUR_RAYURE,
+                capstyle="round",
+            )
             self.rayures.append(identifiant_rayure)
 
         # La 5ème couche est le reflet clair, dessiné par-dessus tout le reste
         couleur_highlight, delta_epaisseur_highlight = self.COUCHES_GRADIENT[4]
         epaisseur_highlight = max(1, epaisseur + delta_epaisseur_highlight)
-        self.highlight = canvas.create_line(0, 0, 1, 1, fill=couleur_highlight, width=epaisseur_highlight, smooth=True, capstyle='round', joinstyle='round')
+        self.highlight = canvas.create_line(
+            0,
+            0,
+            1,
+            1,
+            fill=couleur_highlight,
+            width=epaisseur_highlight,
+            smooth=True,
+            capstyle="round",
+            joinstyle="round",
+        )
 
         # Premier rendu (sans balancement) et invisible au départ
         self.update(0.0)
@@ -75,17 +107,17 @@ class Corde:
         on utilise des motifs de pointillés pour simuler différents niveaux.
         """
         if opacite <= 0:
-            etat_visibilite, motif = 'hidden', ''
+            etat_visibilite, motif = "hidden", ""
         elif opacite < 64:
-            etat_visibilite, motif = 'normal', 'gray12'
+            etat_visibilite, motif = "normal", "gray12"
         elif opacite < 128:
-            etat_visibilite, motif = 'normal', 'gray25'
+            etat_visibilite, motif = "normal", "gray25"
         elif opacite < 192:
-            etat_visibilite, motif = 'normal', 'gray50'
+            etat_visibilite, motif = "normal", "gray50"
         elif opacite < 255:
-            etat_visibilite, motif = 'normal', 'gray75'
+            etat_visibilite, motif = "normal", "gray75"
         else:
-            etat_visibilite, motif = 'normal', ''
+            etat_visibilite, motif = "normal", ""
         for identifiant in self.couches_fond + self.rayures + [self.highlight]:
             self.canvas.itemconfig(identifiant, state=etat_visibilite, stipple=motif)
 
@@ -108,8 +140,8 @@ class Corde:
         t est un paramètre entre 0 (début) et 1 (fin).
         p0 est le point de départ, p1 le point de contrôle, p2 le point d'arrivée.
         """
-        x = (1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t ** 2 * p2[0]
-        y = (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t ** 2 * p2[1]
+        x = (1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t**2 * p2[0]
+        y = (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t**2 * p2[1]
         return x, y
 
     def update(self, decalage_x):
@@ -133,7 +165,10 @@ class Corde:
         nombre_points = self.nb_points
         pas_parametrique = 1.0 / (nombre_points - 1)
         # On calcule la position de chaque point le long de la courbe
-        points = [self.bezier(indice * pas_parametrique, p0, p1, p2) for indice in range(nombre_points)]
+        points = [
+            self.bezier(indice * pas_parametrique, p0, p1, p2)
+            for indice in range(nombre_points)
+        ]
 
         # Tkinter attend une liste plate [x0, y0, x1, y1, ...] pour les coordonnées d'une ligne
         coordonnees_aplaties = [coordonnee for point in points for coordonnee in point]
@@ -168,9 +203,25 @@ class Corde:
             normale_y = tangente_x
 
             # Les deux extrémités de la rayure, légèrement inclinées dans la direction de la tangente
-            x1 = round(px - normale_x * demi_epaisseur - tangente_x * demi_epaisseur * inclinaison)
-            y1 = round(py - normale_y * demi_epaisseur - tangente_y * demi_epaisseur * inclinaison)
-            x2 = round(px + normale_x * demi_epaisseur + tangente_x * demi_epaisseur * inclinaison)
-            y2 = round(py + normale_y * demi_epaisseur + tangente_y * demi_epaisseur * inclinaison)
+            x1 = round(
+                px
+                - normale_x * demi_epaisseur
+                - tangente_x * demi_epaisseur * inclinaison
+            )
+            y1 = round(
+                py
+                - normale_y * demi_epaisseur
+                - tangente_y * demi_epaisseur * inclinaison
+            )
+            x2 = round(
+                px
+                + normale_x * demi_epaisseur
+                + tangente_x * demi_epaisseur * inclinaison
+            )
+            y2 = round(
+                py
+                + normale_y * demi_epaisseur
+                + tangente_y * demi_epaisseur * inclinaison
+            )
 
             self.canvas.coords(identifiant_rayure, x1, y1, x2, y2)

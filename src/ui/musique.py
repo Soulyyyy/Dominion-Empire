@@ -13,10 +13,10 @@ import threading
 
 # Association écran → fichier audio à jouer
 MUSIQUES_PAR_ECRAN = {
-    "menu":      "assets/sound/Musique menu principal.wav",
+    "menu": "assets/sound/Musique menu principal.wav",
     "choix_map": "assets/sound/Musique sélection.wav",
-    "credits":   "assets/sound/Musique menu principal.wav",
-    "jeu":       "assets/sound/Musique jeu.wav",
+    "credits": "assets/sound/Musique menu principal.wav",
+    "jeu": "assets/sound/Musique jeu.wav",
 }
 
 
@@ -72,20 +72,30 @@ class GestionnaireMusique:
             chemin_fichier: Chemin vers le fichier WAV à jouer.
         """
         import time
+
         if sys.platform == "win32":
             import winsound
+
             while not self._signal_arret.is_set():
                 # SND_LOOP + SND_ASYNC gère la boucle nativement sous Windows
                 winsound.PlaySound(
                     chemin_fichier,
-                    winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_LOOP
+                    winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_LOOP,
                 )
                 while not self._signal_arret.is_set():
                     time.sleep(0.1)
             winsound.PlaySound(None, winsound.SND_PURGE)
         elif sys.platform == "darwin":
             while not self._signal_arret.is_set():
-                subprocess.run(["afplay", chemin_fichier], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                subprocess.run(
+                    ["afplay", chemin_fichier],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
         else:
             while not self._signal_arret.is_set():
-                subprocess.run(["aplay", chemin_fichier], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                subprocess.run(
+                    ["aplay", chemin_fichier],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )

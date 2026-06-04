@@ -74,12 +74,18 @@ class Pays:
         """
         self.capacite_population = surface_actuelle * CAPACITE_PAR_CASE
         # Les troupes en déploiement (si c'est un Joueur) occupent de la capacité
-        troupes_deployees = sum(d.troupes for d in self.deploiements) if hasattr(self, 'deploiements') else 0.0
+        troupes_deployees = (
+            sum(d.troupes for d in self.deploiements)
+            if hasattr(self, "deploiements")
+            else 0.0
+        )
         capacite_disponible = max(0.0, self.capacite_population - troupes_deployees)
         gain = self.capacite_population * TAUX_CROISSANCE
         self.population = min(self.population + gain, capacite_disponible)
 
-    def faire_tick(self, tableau_proprietaires, tableau_terrain, tous_les_pays, on_conquete=None):
+    def faire_tick(
+        self, tableau_proprietaires, tableau_terrain, tous_les_pays, on_conquete=None
+    ):
         """Conquiert des cases vers self.cible lors d'un tick de jeu.
 
         Construit un tableau temporaire de populations pour le moteur d'expansion
@@ -101,12 +107,15 @@ class Pays:
             return False
 
         # Tableau temporaire : populations[i] = troupes du pays d'index i
-        tableau_populations = np.array([p.population for p in tous_les_pays], dtype=np.float64)
+        tableau_populations = np.array(
+            [p.population for p in tous_les_pays], dtype=np.float64
+        )
 
         ligne_cible, colonne_cible = self.cible
         moteur = MoteurExpansion(self.index, tableau_proprietaires, tableau_terrain)
         cible_atteinte = moteur.expansion_dirigee(
-            ligne_cible, colonne_cible,
+            ligne_cible,
+            colonne_cible,
             vitesse=self.VITESSE,
             populations=tableau_populations,
             on_conquete=on_conquete,
@@ -154,7 +163,7 @@ class Bot(Pays):
             tableau_terrain: Grille numpy des types de terrain.
         """
         hauteur, largeur = tableau_terrain.shape
-        masque_territoire = (tableau_proprietaires == self.index)
+        masque_territoire = tableau_proprietaires == self.index
 
         if not np.any(masque_territoire):
             return
@@ -168,18 +177,33 @@ class Bot(Pays):
         for _ in range(8):
             angle_aleatoire = random.uniform(0, 2 * np.pi)
             distance_aleatoire = random.randint(15, 45)
-            cible_ligne = int(np.clip(centre_ligne + distance_aleatoire * np.sin(angle_aleatoire), 0, hauteur - 1))
-            cible_colonne = int(np.clip(centre_colonne + distance_aleatoire * np.cos(angle_aleatoire), 0, largeur - 1))
-            if tableau_terrain[cible_ligne, cible_colonne] > 0 and tableau_proprietaires[cible_ligne, cible_colonne] == -1:
+            cible_ligne = int(
+                np.clip(
+                    centre_ligne + distance_aleatoire * np.sin(angle_aleatoire),
+                    0,
+                    hauteur - 1,
+                )
+            )
+            cible_colonne = int(
+                np.clip(
+                    centre_colonne + distance_aleatoire * np.cos(angle_aleatoire),
+                    0,
+                    largeur - 1,
+                )
+            )
+            if (
+                tableau_terrain[cible_ligne, cible_colonne] > 0
+                and tableau_proprietaires[cible_ligne, cible_colonne] == -1
+            ):
                 self.cible = (cible_ligne, cible_colonne)
                 return
 
         # Tentative 2 : case ennemie directement adjacente au territoire
         cases_adjacentes = np.zeros((hauteur, largeur), dtype=bool)
         cases_adjacentes[:-1, :] |= masque_territoire[1:, :]
-        cases_adjacentes[1:, :]  |= masque_territoire[:-1, :]
+        cases_adjacentes[1:, :] |= masque_territoire[:-1, :]
         cases_adjacentes[:, :-1] |= masque_territoire[:, 1:]
-        cases_adjacentes[:, 1:]  |= masque_territoire[:, :-1]
+        cases_adjacentes[:, 1:] |= masque_territoire[:, :-1]
         cases_adjacentes &= ~masque_territoire & (tableau_terrain > 0)
 
         cases_ennemies = np.argwhere(cases_adjacentes & (tableau_proprietaires >= 0))
@@ -258,9 +282,13 @@ class Joueur(Pays):
         if troupes_engagees < 1.0:
             return
         self.population -= troupes_engagees
-        self.deploiements.append(Deploiement(ligne_cible, colonne_cible, troupes_engagees))
+        self.deploiements.append(
+            Deploiement(ligne_cible, colonne_cible, troupes_engagees)
+        )
 
-    def faire_tick(self, tableau_proprietaires, tableau_terrain, tous_les_pays, on_conquete=None):
+    def faire_tick(
+        self, tableau_proprietaires, tableau_terrain, tous_les_pays, on_conquete=None
+    ):
         """Avance tous les déploiements actifs d'un tick.
 
         Chaque déploiement combat avec ses propres troupes.
@@ -281,8 +309,7 @@ class Joueur(Pays):
         # Snapshot des troupes ennemies, partagé entre tous les déploiements du tick.
         # Les pertes subies par l'ennemi sur un déploiement sont visibles aux déploiements suivants.
         troupes_ennemies_snapshot = {
-            p.index: p.population
-            for p in tous_les_pays if p.index != self.index
+            p.index: p.population for p in tous_les_pays if p.index != self.index
         }
 
         deploiements_encore_actifs = []
@@ -293,13 +320,16 @@ class Joueur(Pays):
             # Construction du tableau de populations pour ce déploiement
             tableau_populations = np.zeros(len(tous_les_pays), dtype=np.float64)
             for pays in tous_les_pays:
-                tableau_populations[pays.index] = troupes_ennemies_snapshot.get(pays.index, pays.population)
+                tableau_populations[pays.index] = troupes_ennemies_snapshot.get(
+                    pays.index, pays.population
+                )
             tableau_populations[self.index] = deploiement.troupes
 
             ligne_cible, colonne_cible = deploiement.cible
             moteur = MoteurExpansion(self.index, tableau_proprietaires, tableau_terrain)
             cible_atteinte = moteur.expansion_dirigee(
-                ligne_cible, colonne_cible,
+                ligne_cible,
+                colonne_cible,
                 vitesse=self.VITESSE,
                 populations=tableau_populations,
                 on_conquete=on_conquete,
@@ -311,11 +341,15 @@ class Joueur(Pays):
             # Propage les pertes ennemies pour les déploiements suivants de ce tick
             for pays in tous_les_pays:
                 if pays.index != self.index:
-                    troupes_ennemies_snapshot[pays.index] = float(tableau_populations[pays.index])
+                    troupes_ennemies_snapshot[pays.index] = float(
+                        tableau_populations[pays.index]
+                    )
 
             # Un déploiement est "bloqué" si aucune case n'a changé et aucune troupe n'a été perdue
-            deploiement_bloque = (deploiement.troupes == troupes_avant_tick)
-            deploiement_termine = cible_atteinte or deploiement.troupes < 10.0 or deploiement_bloque
+            deploiement_bloque = deploiement.troupes == troupes_avant_tick
+            deploiement_termine = (
+                cible_atteinte or deploiement.troupes < 10.0 or deploiement_bloque
+            )
 
             if deploiement_termine:
                 # On récupère les troupes restantes dans la réserve
