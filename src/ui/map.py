@@ -1,7 +1,7 @@
 import tkinter as tk
 from PIL import Image, ImageTk
 import numpy as np
-from ui.map_terrain import GenerateurTerrain
+from models.map_terrain import GenerateurTerrain
 from models.chargeurs_csv.chargeur_terrains import COULEURS
 
 
