@@ -1,30 +1,37 @@
-import tkinter as tk
+﻿import tkinter as tk
 
-FOND = "#0d1117cc"
 FOND_OPAQUE = "#0d1117"
 BORD = "#a08855"
 TEXTE_ENTETE = "#8899aa"
 TEXTE_VALEUR = "#f0e2b7"
-COULEUR_OR = "#f0c040"
-COULEUR_JOUEUR_TAG = "#f0e2b7"
+COULEUR_JOUEUR = "#ffe060"
 
-LARGEUR = 320
-LIGNE_H = 22
-ENTETE_H = 28
-MARGE = 10
+POLICE = "Courier"
+TAILLE_ENTETE = 10
+TAILLE_VALEUR = 13
+
+LARGEUR = 400
+ENTETE_H = 36
+LIGNE_H = 50
+MARGE = 12
+NB_LIGNES = 5
+
+COL_RANG = MARGE
+COL_NOM  = MARGE + 26
+COL_POP  = LARGEUR - 100
+COL_PCT  = LARGEUR - MARGE
+LARGEUR_NOM = COL_POP - COL_NOM - 10
 
 
 class Classement(tk.Canvas):
-    """Panneau de classement affiché en haut à gauche de la carte.
+    """Panneau de classement affiche en haut a gauche.
 
-    Colonnes : # | Joueur | Possédé% | Or | Pop max
+    Colonnes : # | Nom | Population | Territoire%
     Affiche les 5 premiers pays par surface.
     """
 
-    NB_LIGNES = 5
-
     def __init__(self, master):
-        hauteur = ENTETE_H + self.NB_LIGNES * LIGNE_H + MARGE * 2
+        hauteur = ENTETE_H + NB_LIGNES * LIGNE_H + MARGE
         super().__init__(
             master,
             width=LARGEUR,
@@ -33,156 +40,48 @@ class Classement(tk.Canvas):
             highlightthickness=1,
             highlightbackground=BORD,
         )
-        self.place(x=10, y=10)
-
         self._construire_entete()
-        self._lignes = []
-        for i in range(self.NB_LIGNES):
-            self._lignes.append(self._creer_ligne(i))
+        self._lignes = [self._creer_ligne(i) for i in range(NB_LIGNES)]
+        self.place(x=10, y=10)
 
     def _construire_entete(self):
         y = ENTETE_H // 2
-        cols = self._colonnes_x()
-        self.create_text(
-            cols[0],
-            y,
-            text="#",
-            fill=TEXTE_ENTETE,
-            font=("Courier", 8, "bold"),
-            anchor="w",
-        )
-        self.create_text(
-            cols[1],
-            y,
-            text="Joueur",
-            fill=TEXTE_ENTETE,
-            font=("Courier", 8, "bold"),
-            anchor="w",
-        )
-        self.create_text(
-            cols[2],
-            y,
-            text="Possédé%",
-            fill=TEXTE_ENTETE,
-            font=("Courier", 8, "bold"),
-            anchor="e",
-        )
-        self.create_text(
-            cols[3],
-            y,
-            text="Or",
-            fill=TEXTE_ENTETE,
-            font=("Courier", 8, "bold"),
-            anchor="e",
-        )
-        self.create_text(
-            cols[4],
-            y,
-            text="Pop max",
-            fill=TEXTE_ENTETE,
-            font=("Courier", 8, "bold"),
-            anchor="e",
-        )
+        self.create_text(COL_RANG, y, text="#",          fill=TEXTE_ENTETE, font=(POLICE, TAILLE_ENTETE, "bold"), anchor="w")
+        self.create_text(COL_NOM,  y, text="Nom",        fill=TEXTE_ENTETE, font=(POLICE, TAILLE_ENTETE, "bold"), anchor="w")
+        self.create_text(COL_POP,  y, text="Pop",        fill=TEXTE_ENTETE, font=(POLICE, TAILLE_ENTETE, "bold"), anchor="e")
+        self.create_text(COL_PCT,  y, text="Territoire", fill=TEXTE_ENTETE, font=(POLICE, TAILLE_ENTETE, "bold"), anchor="e")
         self.create_line(MARGE, ENTETE_H, LARGEUR - MARGE, ENTETE_H, fill=BORD, width=1)
 
-    def _colonnes_x(self):
-        return [MARGE, MARGE + 22, LARGEUR - 140, LARGEUR - 80, LARGEUR - MARGE]
-
     def _creer_ligne(self, index):
-        y = ENTETE_H + MARGE + index * LIGNE_H + LIGNE_H // 2
-        cols = self._colonnes_x()
-        ids = {
-            "rang": self.create_text(
-                cols[0], y, text="", fill=TEXTE_VALEUR, font=("Courier", 8), anchor="w"
-            ),
-            "nom": self.create_text(
-                cols[1],
-                y,
-                text="",
-                fill=TEXTE_VALEUR,
-                font=("Courier", 8, "bold"),
-                anchor="w",
-            ),
-            "pct": self.create_text(
-                cols[2], y, text="", fill=TEXTE_VALEUR, font=("Courier", 8), anchor="e"
-            ),
-            "or": self.create_text(
-                cols[3], y, text="", fill=COULEUR_OR, font=("Courier", 8), anchor="e"
-            ),
-            "pop": self.create_text(
-                cols[4], y, text="", fill=TEXTE_VALEUR, font=("Courier", 8), anchor="e"
-            ),
+        y = ENTETE_H + index * LIGNE_H + MARGE + LIGNE_H // 2
+        return {
+            "rang": self.create_text(COL_RANG, y, text="", fill=TEXTE_VALEUR, font=(POLICE, TAILLE_VALEUR), anchor="w"),
+            "nom":  self.create_text(COL_NOM,  y, text="", fill=TEXTE_VALEUR, font=(POLICE, TAILLE_VALEUR), anchor="w",  width=LARGEUR_NOM),
+            "pop":  self.create_text(COL_POP,  y, text="", fill=TEXTE_VALEUR, font=(POLICE, TAILLE_VALEUR), anchor="e"),
+            "pct":  self.create_text(COL_PCT,  y, text="", fill=TEXTE_VALEUR, font=(POLICE, TAILLE_VALEUR), anchor="e"),
         }
-        return ids
 
-    def mettre_a_jour(
-        self, noms, surfaces, ors, populations, surface_totale, index_joueur
-    ):
-        """Met à jour le tableau de classement.
-
-        Args:
-            noms: Liste des noms de pays (list[str]).
-            surfaces: Tableau numpy du nombre de cases possédées par chaque pays.
-            ors: Tableau numpy des ressources or de chaque pays.
-            populations: Tableau numpy des troupes de chaque pays.
-            surface_totale: Nombre total de cases de terre (int).
-            index_joueur: Index du joueur humain dans la liste (mis en surbrillance).
-        """
-        nb = len(noms)
-        # Tri par surface décroissante
-        ordre = sorted(range(nb), key=lambda i: surfaces[i], reverse=True)
-        top = ordre[: self.NB_LIGNES]
+    def mettre_a_jour(self, noms, surfaces, populations, surface_totale, index_joueur):
+        ordre = sorted(range(len(noms)), key=lambda i: surfaces[i], reverse=True)
+        top = ordre[:NB_LIGNES]
 
         for rang, (ids, idx) in enumerate(zip(self._lignes, top)):
             pct = surfaces[idx] / max(surface_totale, 1) * 100
-            couleur_nom = "#ffe060" if idx == index_joueur else TEXTE_VALEUR
+            couleur = COULEUR_JOUEUR if idx == index_joueur else TEXTE_VALEUR
             self.itemconfig(ids["rang"], text=str(rang + 1))
-            self.itemconfig(ids["nom"], text=noms[idx][:14], fill=couleur_nom)
-            self.itemconfig(ids["pct"], text=f"{pct:.1f}%")
-            self.itemconfig(ids["or"], text=self._formater_or(ors[idx]))
-            self.itemconfig(
-                ids["pop"], text=self._formater_population(populations[idx])
-            )
+            self.itemconfig(ids["nom"],  text=noms[idx], fill=couleur)
+            self.itemconfig(ids["pop"],  text=self._fmt_nombre(populations[idx]))
+            self.itemconfig(ids["pct"],  text=f"{pct:.1f}%")
 
-        # Vider les lignes non utilisées
-        for ids in self._lignes[len(top) :]:
+        for ids in self._lignes[len(top):]:
             for item in ids.values():
                 self.itemconfig(item, text="")
 
     @staticmethod
-    def _formater_or(nombre):
-        """Formate un montant d'or pour l'affichage compact.
-
-        Exemples : 1500 -> '1K', 2500000 -> '2.50M'.
-
-        Args:
-            nombre: Valeur numérique à formater.
-
-        Returns:
-            Chaîne de caractères formatée.
-        """
-        nombre = int(nombre)
-        if nombre >= 1_000_000:
-            return f"{nombre / 1_000_000:.2f}M"
-        if nombre >= 1_000:
-            return f"{nombre // 1_000}K"
-        return str(nombre)
-
-    @staticmethod
-    def _formater_population(nombre):
-        """Formate un nombre de troupes pour l'affichage compact.
-
-        Exemples : 1500 -> '1K', 2500000 -> '2.5M'.
-
-        Args:
-            nombre: Valeur numérique à formater.
-
-        Returns:
-            Chaîne de caractères formatée.
-        """
-        nombre = int(nombre)
-        if nombre >= 1_000_000:
-            return f"{nombre / 1_000_000:.1f}M"
-        if nombre >= 1_000:
-            return f"{nombre // 1_000}K"
-        return str(nombre)
+    def _fmt_nombre(n):
+        n = int(n)
+        if n >= 1_000_000:
+            return f"{n / 1_000_000:.1f}M"
+        if n >= 1_000:
+            return f"{n // 1_000}K"
+        return str(n)

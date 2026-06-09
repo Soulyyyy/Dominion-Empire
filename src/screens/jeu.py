@@ -3,6 +3,7 @@ import numpy as np
 
 from ui.map import Map
 from ui.hud import Hud
+from ui.classement import Classement
 from ui.popup_defaite import PopupDefaite
 from models.pays import Bot, Joueur
 from models.chargeurs_csv.chargeur_bots import ChargeurBots
@@ -54,6 +55,9 @@ class Jeu(tk.Frame):
 
         #  HUD (bandeau du bas)
         self.hud = Hud(self, self.map.largeur_canvas)
+
+        #  Classement (haut gauche, superposé sur la carte)
+        self.classement = Classement(self)
 
         #  Joueur (index attribué lors du clic de placement)
         self.joueur = Joueur(index=-1, nom="Vous", couleur=(127, 200, 127))
@@ -158,6 +162,14 @@ class Jeu(tk.Frame):
         self.hud.mettre_a_jour(
             self.joueur.population_totale, surface_joueur, self._surface_totale
         )
+
+        noms = [p.nom for p in self.pays]
+        surfaces = np.array([p.surface(self.map.proprietaire) for p in self.pays])
+        populations = np.array([p.population for p in self.pays])
+        self.classement.mettre_a_jour(
+            noms, surfaces, populations, self._surface_totale, index_joueur=len(self.bots)
+        )
+
         self.map.rafraichir_labels(self.pays)
 
         self.after(INTERVALLE_POPULATION_MS, self._boucle_population)

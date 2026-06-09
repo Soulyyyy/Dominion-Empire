@@ -1,3 +1,10 @@
+import sys
+import os
+
+# Résoudre les chemins d'accès aux ressources (assets, data) même après compilation avec PyInstaller.
+if getattr(sys, "frozen", False):
+    os.chdir(sys._MEIPASS)
+
 import tkinter as tk
 from screens.menu import MenuPrincipal
 from screens.choix_map import MenuChoixMap
