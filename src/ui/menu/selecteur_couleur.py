@@ -91,7 +91,7 @@ class SelecteurCouleur:
         self._txt_droite = canvas.create_text(
             xr + self.TAILLE_BTN // 2,
             y0 + self.TAILLE_BTN // 2,
-            text="->",
+            text="→",
             fill=self.COULEUR_TEXTE,
             font=("Courier", 20, "bold"),
             state="hidden",

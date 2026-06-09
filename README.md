@@ -46,3 +46,5 @@ src/
 ├── screens/             # Vues (menu, jeu, crédits...)
 └── ui/                  # Contrôleurs visuels (HUD, carte, musique...)
 ```
+
+### Remarque: Le jeu a été design pour un ratio 9:16. Il se peut que les étiquettes des pays soient mal alignées si le ratio largeur/hauteur est différent.
