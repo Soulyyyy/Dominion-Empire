@@ -2,7 +2,7 @@
 
 Ce module prépare les informations des terrains sous deux formes :
 - Une liste de dictionnaires lisible en Python (TERRAINS).
-- Des tableaux NumPy rapides pour les calculs du jeu (COULEURS, DIFFICULTES, EST_TERRE).
+- Des tableaux NumPy rapides pour les calculs du jeu (COULEURS, DIFFICULTES).
 
 Les tableaux NumPy sont indexés par l'identifiant du terrain.
 Exemple : COULEURS[2] donne la couleur RGB du terrain d'identifiant 2.
@@ -32,11 +32,10 @@ class ChargeurTerrains:
         """Charge tous les terrains et prépare les tableaux NumPy.
 
         Returns:
-            Tuple (terrains, couleurs, difficultes, est_terre) :
+            Tuple (terrains, couleurs, difficultes) :
             - terrains : liste de dictionnaires, un par type de terrain.
             - couleurs : tableau numpy (N, 3) uint8, couleur RGB de chaque terrain.
             - difficultes : tableau numpy (N,) float32, coût de conquête de chaque terrain.
-            - est_terre : tableau numpy (N,) bool, True si le terrain est traversable.
         """
         terrains = self._lire_depuis_csv()
 
@@ -47,15 +46,13 @@ class ChargeurTerrains:
         nombre_de_terrains = len(terrains)
         tableau_couleurs = np.zeros((nombre_de_terrains, 3), dtype=np.uint8)
         tableau_difficultes = np.zeros(nombre_de_terrains, dtype=np.float32)
-        tableau_est_terre = np.zeros(nombre_de_terrains, dtype=bool)
 
         for terrain in terrains:
             identifiant = terrain["id"]
             tableau_couleurs[identifiant] = terrain["couleur"]
             tableau_difficultes[identifiant] = terrain["difficulte"]
-            tableau_est_terre[identifiant] = terrain["est_terre"]
 
-        return terrains, tableau_couleurs, tableau_difficultes, tableau_est_terre
+        return terrains, tableau_couleurs, tableau_difficultes
 
     def _lire_depuis_csv(self):
         """Lit le fichier CSV et retourne la liste brute des terrains.
@@ -94,11 +91,10 @@ class ChargeurTerrains:
             "id": int(ligne_csv["id"]),
             "nom": ligne_csv["nom"],
             "couleur": couleur,
-            "est_terre": bool(int(ligne_csv["est_terre"])),
             "difficulte": float(ligne_csv["difficulte"]),
         }
 
 
 # Chargement unique au démarrage du programme.
 # Ces constantes sont importées directement par d'autres modules (map.py, map_terrain.py).
-TERRAINS, COULEURS, DIFFICULTES, EST_TERRE = ChargeurTerrains().charger()
+TERRAINS, COULEURS, DIFFICULTES = ChargeurTerrains().charger()

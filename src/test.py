@@ -45,10 +45,10 @@ assertion(len(bots_beaucoup) == 200, "charger(200) retourne bien 200 bots (avec 
 
 print("\n[ChargeurTerrains]")
 
-terrains, couleurs, difficultes, est_terre = ChargeurTerrains().charger()
+terrains, couleurs, difficultes = ChargeurTerrains().charger()
 assertion(len(terrains) > 0, "charger() retourne au moins un terrain")
-assertion(all("nom" in t and "difficulte" in t and "est_terre" in t for t in terrains),
-          "chaque terrain a les clés nom/difficulte/est_terre")
+assertion(all("nom" in t and "difficulte" in t for t in terrains),
+          "chaque terrain a les clés nom/difficulte")
 assertion(couleurs.shape[1] == 3, "tableau couleurs a bien 3 composantes RGB")
 assertion(len(difficultes) == len(terrains), "tableau difficultes a le même nombre d'entrées que terrains")
 

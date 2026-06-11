@@ -1,7 +1,7 @@
-id,nom,couleur_r,couleur_g,couleur_b,est_terre,difficulte
-0,ocean,66,128,176,0,0.0
-1,plaine,190,210,138,1,0.2
-2,foret,110,160,75,1,0.4
-3,desert,228,211,166,1,0.6
-4,montagne,242,242,242,1,1.0
-5,neige,250,252,255,1,1.2
+id,nom,couleur_r,couleur_g,couleur_b,difficulte
+0,ocean,66,128,176,0.0
+1,plaine,190,210,138,0.2
+2,foret,110,160,75,0.4
+3,desert,228,211,166,0.6
+4,montagne,242,242,242,1.0
+5,neige,250,252,255,1.2
