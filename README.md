@@ -51,4 +51,6 @@ These check data loading, simulation state, display formatting and bot targeting
 
 ## Prototype limitations
 
-The bots currently share a targeting policy. Country labels may drift on some display aspect ratios. The 40-bot limit is a configuration option, not a performance benchmark.
+All bots currently use the same decision-making logic, regardless of their assigned strategy. Country labels may drift on some display aspect ratios. The 40-bot limit is a configuration option, not a performance benchmark.
+
+**Menu background:** [Valley of the Sky Castle](https://www.newgrounds.com/art/view/arferguson/valley-of-the-sky-castle-pixel-day-2022) by Adam Ferguson (@arferguson), licensed under [CC BY-NC-ND 3.0](https://creativecommons.org/licenses/by-nc-nd/3.0/).
