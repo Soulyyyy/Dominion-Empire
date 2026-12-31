@@ -2,4 +2,7 @@
 **/*.pyc
 __pycache__/
 src/assets/sound/*.wav
-dist
+/build/
+/dist/
+*.lnk
+.venv/
