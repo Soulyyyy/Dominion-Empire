@@ -2,7 +2,17 @@
 
 A real-time strategy prototype built by Soulaimane Jad Bajilali, Eliot Dessaux and Timothée Lechler for an INSA Lyon course.
 
-Pick a map, place your starting territory and click to send part of your population toward a target. Expand on an **800 × 400 grid** against up to **40 bots**. Lose all your territory and the game ends.
+Pick a map, place your starting territory and click to send part of your population toward a target. Expand on an **800 × 400 grid** against up to **40 bots**. Defeat comes when you lose your last tile and run out of troops.
+
+![Gameplay with the leaderboard and territory controls](docs/Gameplay.png)
+
+### A border dispute in 20 seconds
+
+![Green and red territories expanding along a shared border](docs/expansion.gif)
+
+Green is the player. Red is a bot. This silent, accelerated replay uses the game’s map renderer and scripted moves on a generated map. The desktop controls and overlays are hidden.
+
+[Main menu](docs/Menu.png) · [World map](docs/World.png)
 
 ## Run from source
 
@@ -14,7 +24,11 @@ cd src
 python main.py
 ```
 
-The desktop game needs a graphical display. Keep the original data and asset paths intact.
+The desktop game needs a graphical display. Keep the original data and asset paths intact. The optional music files are excluded, so the game starts silently.
+
+Choose a generated map or the world map and set the bot count. Click unoccupied land to start. Each click on land then sends a quarter of your available troops toward that tile. Drag to pan and use the mouse wheel to zoom.
+
+Press Start 2P is distributed under the [SIL Open Font License 1.1](src/assets/fonts/OFL.txt).
 
 ## How the bots decide
 
@@ -33,7 +47,7 @@ python test.py
 python test_targets.py
 ```
 
-These check data loading, simulation state, display formatting and bot targeting. They do not test rendering, audio or frame rate.
+These check data loading, simulation state, display formatting and bot targeting. For a separate check of map loading and the opening turns, run `python test_maps.py` with a display or `xvfb-run -a python test_maps.py` on Linux.
 
 ## Prototype limitations
 

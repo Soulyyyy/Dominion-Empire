@@ -7,6 +7,7 @@ Un "thread" est un fil d'exécution parallèle : la musique tourne en arrière-p
 pendant que le reste du programme continue.
 """
 
+from pathlib import Path
 import subprocess
 import sys
 import threading
@@ -46,7 +47,7 @@ class GestionnaireMusique:
             return
         self.arreter()
         self._piste_en_cours = fichier_audio
-        if fichier_audio:
+        if fichier_audio and Path(fichier_audio).is_file():
             self._signal_arret = threading.Event()
             self._fil_lecture = threading.Thread(
                 target=self._lire_en_boucle,
