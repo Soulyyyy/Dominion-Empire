@@ -20,3 +20,7 @@ jobs:
       - name: Load both maps and run opening turns
         working-directory: src
         run: xvfb-run -a python test_maps.py
+      - name: Play an accelerated world map match to defeat
+        working-directory: src
+        timeout-minutes: 4
+        run: xvfb-run -a python test_world_match.py
