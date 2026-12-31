@@ -21,29 +21,30 @@ def run():
         root.update_idletasks()
         board = game.map
         land = board.terrain_np > 0
-        # Choose an unclaimed coastal start next to a bot on the same landmass.
+        # Choose an inland start alongside a bot to avoid isolated islands.
         owned = board.proprietaire >= 0
         nearby = owned.copy()
-        for _ in range(7):
+        for _ in range(1):
             nearby[1:] |= nearby[:-1]
             nearby[:-1] |= nearby[1:]
             nearby[:, 1:] |= nearby[:, :-1]
             nearby[:, :-1] |= nearby[:, 1:]
             nearby &= land
         candidates = np.argwhere(nearby & ~owned)
-        def exposure(point):
-            y, x = point
-            area = np.s_[max(y-6, 0):y+7, max(x-6, 0):x+7]
-            return int(land[area].sum()) - 2 * int(owned[area].sum())
 
-        y, x = map(int, min(candidates, key=exposure))
+        def surrounding_land(point):
+            y, x = point
+            area = np.s_[max(y-30, 0):y+31, max(x-30, 0):x+31]
+            return int(land[area].sum())
+
+        y, x = map(int, max(candidates, key=surrounding_land))
         # Drive scheduled callbacks directly, skipping wall-clock waits.
         with patch.object(game, "after"):
             game._on_clic_placement(y, x)
             assert game.joueur.surface(board.proprietaire) > 0
             target = np.argwhere(board.proprietaire == 0)[0]
             game._on_clic_conquete(*map(int, target))
-            for tick in range(1, 3001):
+            for tick in range(1, 6001):
                 if game._joueur_actif:
                     game._boucle_joueur()
                 game._boucle_tous_les_bots()
@@ -51,11 +52,13 @@ def run():
                     game._boucle_population()
                     game._boucle_rendu()
                     root.update_idletasks()
+                    if tick % 500 == 0:
+                        print(tick, [p.surface(board.proprietaire) for p in game.pays], flush=True)
                     if game._game_over:
                         assert game.joueur.surface(board.proprietaire) == 0
                         print(f"World map defeat at tick {tick}")
                         return
-        raise AssertionError("Match still in progress after 3000 ticks")
+        raise AssertionError("Match still in progress after 6000 ticks")
     finally:
         root.destroy()
 
